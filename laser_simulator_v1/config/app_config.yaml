@@ -1,0 +1,28 @@
+camera:
+  index: 1
+  backend: auto
+  frame_width: 1280
+  frame_height: 720
+  calibration_file: ../calibration/camera.json
+
+machine:
+  bed_width_mm: 300.0
+  bed_height_mm: 300.0
+  origin: bottom_left
+  x_positive: right
+  y_positive: up
+  units: mm
+
+calibration:
+  enabled: false
+  camera_file: ../calibration/camera.json
+  homography_file: ../calibration/homography.json
+  homography_pixel_space: raw
+
+engraving:
+  speed_mm_s: 20.0
+  power_percent: 25.0
+  line_interval_mm: 0.1
+  passes: 1
+  preview_color: "#d94841"
+
