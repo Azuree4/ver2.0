@@ -4,6 +4,8 @@ import cv2
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QImage, QPixmap
 from PySide6.QtWidgets import QGraphicsPixmapItem, QGraphicsScene, QGraphicsView
+from geometry.preview import draw_safe_region_preview
+from geometry.safe_region import SafeRegionResult
 from workpiece.models import Workpiece
 
 class ImageView(QGraphicsView):
@@ -20,17 +22,26 @@ class ImageView(QGraphicsView):
         self._source_image: np.ndarray | None = None
         self._workpieces: list[Workpiece] = []
         self._selected_id: str | None = None
+        self._geometry_previews: list[SafeRegionResult] = []
+        self._geometry_transformer = None
 
     def set_image(self, image: np.ndarray) -> None:
         self._source_image = image.copy()
         self._workpieces = []
         self._selected_id = None
+        self._geometry_previews = []
         self._render()
         self.fit_image()
 
     def set_workpieces(self, workpieces: list[Workpiece], selected_id: str | None = None) -> None:
         self._workpieces = list(workpieces)
         self._selected_id = selected_id
+        self._render()
+
+    def set_geometry_previews(self, results: list[SafeRegionResult], transformer) -> None:
+        """Show calibrated outer/inner contours and safe regions over the Workspace image."""
+        self._geometry_previews = list(results)
+        self._geometry_transformer = transformer
         self._render()
 
     def _render(self) -> None:
@@ -77,6 +88,13 @@ class ImageView(QGraphicsView):
                     (x1, max(18, y1 - 6)), cv2.FONT_HERSHEY_SIMPLEX, 0.5,
                     color, 1, cv2.LINE_AA,
                 )
+
+        if self._geometry_transformer is not None:
+            for result in self._geometry_previews:
+                if result.valid:
+                    canvas = draw_safe_region_preview(
+                        canvas, result, self._geometry_transformer
+                    )
 
         height, width = canvas.shape[:2]
         rgb = np.ascontiguousarray(canvas[:, :, ::-1])

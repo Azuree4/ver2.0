@@ -17,7 +17,7 @@ On macOS/Linux, activate the virtual environment and run python main.py.
 - controller: UI-independent coordination and image worker
 - ui: MainWindow and image workspace widgets
 - workpiece, design, jobs: domain dataclasses
-- geometry: validation result and geometry helpers
+- geometry: contour conversion, safe-region Boolean operations, preview, and exact collision checks
 - config: YAML loader and app settings
 - vision: detector, pose dispatcher, adapter, and QThread worker
 - simulation: future preview/simulation layer
@@ -66,3 +66,26 @@ After collecting real calibration measurements, load them and enable the transfo
 
 With calibration disabled, the same transform returns the original pixel geometry and marks units as px. Do not set calibration.enabled until both files are based on measured data and the homography residuals are reviewed.
 
+
+## Workpiece geometry
+
+The geometry/ package builds Shapely polygons in machine millimeters from each Workpiece contour. It requires an enabled CoordinateTransformer; with calibration off, geometry processing fails rather than treating pixels as millimeters. Interior mask contours are retained as holes. If segmentation did not preserve a required hole, pass its measured contour explicitly; ring and tab safe regions fail closed when no hole contour is available.
+
+config/app_config.yaml contains a separate geometry.safety_margin_mm value for vanh_khuyen, mo_bia, and hinh_chu_nhat. The checked-in values are 0.0 placeholders, not recommended physical clearances. Replace them with the measured/design-approved margins. forbidden_regions_mm accepts per-class polygons as lists of [x, y] machine-mm points.
+
+For example, after loading measured calibration:
+
+    from geometry.contour_builder import ContourBuilder
+    from geometry.safe_region import SafeRegionBuilder
+    from geometry.collision_checker import CollisionChecker
+
+    geometry = ContourBuilder(transformer).build(workpiece)
+    settings = config["geometry"]
+    safe = SafeRegionBuilder.from_config(settings).build(geometry)
+    collision = CollisionChecker().check(engraving_polygon_mm, safe)
+
+For a Workspace overlay, call image_view.set_geometry_previews([safe], transformer). The preview draws the outer contour, inner contours, and tinted safe region over the camera image. The current reverse preview supports raw-pixel homographies; distortion-aware reverse projection is not implemented yet.
+
+Run geometry tests with:
+
+    ..\.venv\Scripts\python.exe -m unittest tests.test_geometry_processing -v

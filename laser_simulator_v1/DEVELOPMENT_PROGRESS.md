@@ -44,3 +44,22 @@ Ngày cập nhật: 2026-12-08
 - Homography chỉ hợp lệ trên mặt phẳng/độ cao đã hiệu chuẩn; thay đổi độ cao phôi có thể gây sai lệch vị trí.
 - Các module hiện cung cấp API; giao diện chưa có màn hình nhập điểm calibration hoặc nút so sánh calibration. Không kết nối phần cứng laser.
 - Chưa triển khai phase tiếp theo (Auto-Fit thiết kế hoặc G-code).
+
+## Phase 5 — Geometry processing bằng Shapely
+
+- Đã tạo geometry/contour_builder.py: biến outer contour và inner contours từ mask/contour tường minh sang polygon machine-mm qua CoordinateTransformer; giữ polygon holes.
+- Đã tạo geometry/geometry_transform.py: đổi toàn bộ tọa độ vòng polygon pixel↔mm; yêu cầu calibration bật, không suy đoán tỷ lệ pixel/mm.
+- Đã tạo geometry/polygon_operations.py: sửa/kiểm tra topology, inward buffer và Boolean Difference; geometry rỗng được trả/đánh dấu rõ.
+- Đã tạo geometry/safe_region.py: ring dùng outer inward buffer trừ hole đã nới; mo_bia trừ hole và vùng cấm; hinh_chu_nhat dùng inward buffer. Thiếu lỗ cần thiết thì safe region rỗng và invalid.
+- Đã tạo geometry/collision_checker.py: kiểm tra containment/intersection trên polygon chính xác, không dùng bounding box.
+- Đã tạo geometry/preview.py và mở rộng ui/image_view.py: có thể overlay outer contour, inner contours và safe region trong Workspace khi có homography raw đang bật.
+- Đã thêm cấu hình margin riêng cho ba class và vùng cấm tọa độ mm trong config/app_config.yaml. Margin mặc định 0.0 chỉ là placeholder; cần thay bằng khoảng hở đã xác nhận trước khi dùng kết quả cho thiết kế thực tế.
+- Đã thêm test cho chuyển contour, vành khuyên, mo_bia/hole/vùng cấm, inward buffer hình chữ nhật, geometry rỗng, lỗi thiếu lỗ, collision chính xác và preview.
+
+## Kiểm thử phase 5
+
+- Lệnh: ..\.venv\Scripts\python.exe -m unittest tests.test_geometry_processing -v.
+- Kết quả: 13 test geometry đạt; toàn bộ 31 test trong project đạt; compileall và import các module geometry đạt. Kiểm thử dựa trên homography identity và polygon chuẩn đã biết, không phải phép đo camera/máy thực.
+- Chưa kiểm tra được YAML qua config.loader trong môi trường hiện tại do thiếu PyYAML; package này đã có trong requirements.txt. Có thể khởi tạo SafeRegionBuilder.from_config bằng mapping Python tương đương; test cấu hình vùng cấm dạng tọa độ đã đạt.
+- Hạn chế: chưa có calibration đo thực; mask YOLO có thể không giữ lỗ trong phôi, khi đó cần truyền contour lỗ tường minh. Preview ngược hiện hỗ trợ homography raw, chưa hỗ trợ tái áp méo ống kính cho homography undistorted.
+- Geometry API đã sẵn sàng cho caller; GUI chưa có nút tự động tạo safe region từ danh sách phôi. Không kết nối phần cứng laser và không triển khai phase tiếp theo.

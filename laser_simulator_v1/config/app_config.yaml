@@ -19,6 +19,19 @@ calibration:
   homography_file: ../calibration/homography.json
   homography_pixel_space: raw
 
+geometry:
+  # Giá trị baseline; thay bằng khoảng hở đã chốt cho thiết kế/phôi thực tế.
+  safety_margin_mm:
+    vanh_khuyen: 0.0
+    mo_bia: 0.0
+    hinh_chu_nhat: 0.0
+  # Mỗi vùng cấm là một danh sách điểm [[x1,y1], [x2,y2], ...] theo mm,
+  # gốc dưới-trái. Ví dụ: mo_bia: [[[10,10], [20,10], [20,20], [10,20]]]
+  forbidden_regions_mm:
+    vanh_khuyen: []
+    mo_bia: []
+    hinh_chu_nhat: []
+
 engraving:
   speed_mm_s: 20.0
   power_percent: 25.0
