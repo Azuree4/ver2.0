@@ -1,0 +1,6 @@
+.venv/
+venv/
+__pycache__/
+outputs/
+*.mp4
+*.avi

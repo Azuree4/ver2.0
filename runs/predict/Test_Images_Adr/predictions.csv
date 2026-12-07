@@ -1,0 +1,13 @@
+﻿image,class_id,class_name,confidence,x1,y1,x2,y2,has_mask
+all_1.jpg,2,vanh_khuyen,0.977269,514.83,581.31,750.74,818.83,True
+all_1.jpg,0,hinh_chu_nhat,0.963817,367.51,854.28,797.17,1147.78,True
+all_1.jpg,1,mo_bia,0.963466,264.93,289.61,562.94,612.50,True
+all_2.jpg,2,vanh_khuyen,0.977269,514.83,581.31,750.74,818.83,True
+all_2.jpg,0,hinh_chu_nhat,0.963817,367.51,854.28,797.17,1147.78,True
+all_2.jpg,1,mo_bia,0.963466,264.93,289.61,562.94,612.50,True
+hcn_1.jpg,0,hinh_chu_nhat,0.960131,484.25,434.60,780.21,818.50,True
+hcn_2.jpg,0,hinh_chu_nhat,0.959345,64.97,757.30,470.99,1194.96,True
+mb_1.jpg,1,mo_bia,0.967374,433.96,578.25,754.61,804.53,True
+mb_2.jpg,1,mo_bia,0.975998,143.09,883.76,463.63,1111.09,True
+vk_1.jpg,2,vanh_khuyen,0.975731,523.18,576.87,733.72,786.56,True
+vk_2.jpg,2,vanh_khuyen,0.977031,136.78,824.23,356.42,1043.70,True

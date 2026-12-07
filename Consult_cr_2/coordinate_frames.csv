@@ -1,0 +1,13 @@
+﻿image,class,confidence,status,method,origin_x_px,origin_y_px,x_axis_angle_deg,y_axis_angle_deg
+all_1.jpg,vanh_khuyen,0.97727,OK,local Otsu ellipse fits + annular locator-hole intensity blob,630.20,579.40,178.3996,-91.6004
+all_1.jpg,hinh_chu_nhat,0.96382,OK,local Otsu centroid + polygon/min-area rectangle,581.95,279.86,1.2276,91.2276
+all_1.jpg,mo_bia,0.96346,OK,local Otsu inner-opening ellipse; axis toward handle mass,468.20,825.40,93.3827,-176.6173
+all_2.jpg,vanh_khuyen,0.97727,OK,local Otsu ellipse fits + annular locator-hole intensity blob,630.20,579.40,178.3996,-91.6004
+all_2.jpg,hinh_chu_nhat,0.96382,OK,local Otsu centroid + polygon/min-area rectangle,581.95,279.86,1.2276,91.2276
+all_2.jpg,mo_bia,0.96346,OK,local Otsu inner-opening ellipse; axis toward handle mass,468.20,825.40,93.3827,-176.6173
+hcn_1.jpg,hinh_chu_nhat,0.96013,OK,local Otsu centroid + polygon/min-area rectangle,632.66,653.12,-77.6609,12.3391
+hcn_2.jpg,hinh_chu_nhat,0.95935,OK,local Otsu centroid + polygon/min-area rectangle,265.13,302.48,-57.6391,32.3609
+mb_1.jpg,mo_bia,0.96737,OK,local Otsu inner-opening ellipse; axis toward handle mass,452.00,638.80,-107.1229,-17.1229
+mb_2.jpg,mo_bia,0.97602,OK,local Otsu inner-opening ellipse; axis toward handle mass,238.80,265.40,-81.2341,8.7659
+vk_1.jpg,vanh_khuyen,0.97572,OK,local Otsu ellipse fits + annular locator-hole intensity blob,627.00,599.00,158.4222,-111.5778
+vk_2.jpg,vanh_khuyen,0.97700,OK,local Otsu ellipse fits + annular locator-hole intensity blob,247.20,346.20,-6.6432,83.3568

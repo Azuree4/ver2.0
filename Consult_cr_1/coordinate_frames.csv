@@ -1,0 +1,13 @@
+﻿image,class,confidence,status,method,origin_x_px,origin_y_px,x_axis_angle_deg,y_axis_angle_deg
+all_1.jpg,vanh_khuyen,0.97727,REVIEW,could not verify two concentric ring boundaries,,,,
+all_1.jpg,hinh_chu_nhat,0.96382,OK,mask centroid + minimum-area rectangle,581.95,279.86,0.5330,90.5330
+all_1.jpg,mo_bia,0.96346,REVIEW,could not locate the inner circular opening,,,,
+all_2.jpg,vanh_khuyen,0.97727,REVIEW,could not verify two concentric ring boundaries,,,,
+all_2.jpg,hinh_chu_nhat,0.96382,OK,mask centroid + minimum-area rectangle,581.95,279.86,0.5330,90.5330
+all_2.jpg,mo_bia,0.96346,REVIEW,could not locate the inner circular opening,,,,
+hcn_1.jpg,hinh_chu_nhat,0.96013,OK,mask centroid + minimum-area rectangle,632.66,653.12,-78.2066,11.7934
+hcn_2.jpg,hinh_chu_nhat,0.95938,OK,mask centroid + minimum-area rectangle,265.13,302.48,-57.7244,32.2756
+mb_1.jpg,mo_bia,0.96737,REVIEW,could not locate the inner circular opening,,,,
+mb_2.jpg,mo_bia,0.97600,REVIEW,could not locate the inner circular opening,,,,
+vk_1.jpg,vanh_khuyen,0.97570,REVIEW,could not verify two concentric ring boundaries,,,,
+vk_2.jpg,vanh_khuyen,0.97701,REVIEW,could not verify two concentric ring boundaries,,,,

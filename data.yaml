@@ -1,0 +1,14 @@
+path: D:/sch/DATN/ver2.0
+train: train/images
+val: valid/images
+test: test/images
+
+nc: 3
+names: ['hinh_chu_nhat', 'mo_bia', 'vanh_khuyen']
+
+roboflow:
+  workspace: azures-workspace-wrbrc
+  project: nhan_dien_phoi_2-ylepf
+  version: 2
+  license: Private
+  url: https://app.roboflow.com/azures-workspace-wrbrc/nhan_dien_phoi_2-ylepf/2
