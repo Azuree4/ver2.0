@@ -89,3 +89,26 @@ Ngày cập nhật: 2026-12-08
 - SVG clipping/mask/filter/use và CSS style phức tạp chưa được giải khai. Text outline phụ thuộc font file người dùng chọn; kerning nâng cao chưa áp dụng.
 - PNG/JPG không có DPI cần kích thước vật lý do người dùng cung cấp; dữ liệu byte/pixel gốc không bị scale nội bộ.
 - Chưa có calibration bàn để đặt design lên ảnh camera theo machine mm; Workspace hiện preview design trong một khung mm độc lập. Chỉ mô phỏng, không kết nối laser.
+
+## Phase 7 — Auto-Fit Engine
+
+- Đã tạo jobs/fit_engine.py với UserSettings, FitRequest/FitResult, ba strategy CENTER_FIT, MAX_SIZE_FIT, USER_POSITION_FIT và trạng thái NO_VALID_PLACEMENT.
+- Đã mở rộng geometry/geometry_transform.py bằng phép scale/rotate/translate geometry Shapely theo mm, giữ nguyên topology và tỷ lệ với scale đồng nhất.
+- Đã mở rộng geometry/collision_checker.py để kiểm tra exact coverage/intersection cả polygon lẫn linework; không dùng bounding box hay sai số area để cho qua phần vượt biên.
+- CENTER_FIT cố định tâm design tại tâm machine-mm của phôi; USER_POSITION_FIT dùng vị trí do người dùng nhập; MAX_SIZE_FIT tìm scale lớn nhất trong các vị trí ứng viên an toàn.
+- fit_jobs hỗ trợ nhiều EngravingJob, thiết kế dùng lại giữa nhiều phôi, thiết kế riêng từng job và reserve các geometry đã đặt trên cùng phôi; job_clearance_mm có thể tạo khoảng hở bổ sung.
+- Thiếu pose machine-mm, góc, Workpiece OK, design vector hợp lệ hoặc SafeRegion hợp lệ thì không đặt geometry và trả NO_VALID_PLACEMENT.
+
+## Kiểm thử phase 7
+
+- Test riêng Auto-Fit: 15 test đạt, gồm ba loại phôi, góc 0/45/90 độ, ba strategy, vị trí cấm, không thể fit, nhiều job, collision linework và feasibility scale không đơn điệu.
+- Kiểm tra cuối: toàn bộ 61/61 test đạt; compileall cho calibration, config, controller, design, geometry, jobs, tests, ui, vision và workpiece đạt.
+- Đã quét scale giảm dần trước binary refine vì miền khả thi có thể không đơn điệu với polygon lõm hoặc design có lỗ; test donut xác nhận min_scale không fit nhưng scale lớn hơn vẫn được tìm thấy.
+
+## Giới hạn phase 7
+
+- MAX_SIZE_FIT dùng lưới vị trí hữu hạn tối đa 41×41; kết quả tốt nhất tìm được phụ thuộc position_step_mm/max_position_candidates, không phải chứng minh tối ưu toàn cục cho mọi polygon lõm.
+- Scale search có số bước hữu hạn scale_scan_steps và binary refine; một miền khả thi hẹp hơn khoảng quét có thể không được phát hiện. Tăng scale_scan_steps để quét kỹ hơn, đổi lại thời gian xử lý tăng.
+- Auto-Fit chỉ nhận vector geometry mm. RasterEngravingDesign chưa có thuật toán raster placement/clearance.
+- Workpiece hiện từ vision adapter có tâm pixel, không phải tâm machine-mm. Caller cần đưa kết quả CoordinateTransformer vào origin_xy_mm hoặc machine_pose metadata; engine không đoán pixel-to-mm hay tạo pose thay thế.
+- fit_jobs xử lý tuần tự theo thứ tự jobs; job trước được ưu tiên khi hai thiết kế không thể cùng vừa trên phôi.

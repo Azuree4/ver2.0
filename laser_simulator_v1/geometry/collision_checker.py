@@ -13,13 +13,13 @@ class CollisionResult:
     valid: bool
     fully_inside_safe_region: bool
     intersects_forbidden_region: bool
-    outside_geometry: BaseGeometry
+    outside_geometry: BaseGeometry | None
     collision_regions: tuple[BaseGeometry, ...]
     errors: tuple[str, ...] = ()
 
 
 class CollisionChecker:
-    """Check exact polygon containment/intersection; bounding boxes are never used."""
+    """Check exact Shapely coverage/intersection for polygon and line engraving paths."""
 
     def check(self, design: BaseGeometry, safe_region: SafeRegionResult) -> CollisionResult:
         if design is None:

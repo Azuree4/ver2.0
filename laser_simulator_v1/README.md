@@ -109,3 +109,23 @@ Programmatic example:
     moved = transform_vector_design(
         design, scale_x=1.2, rotation_deg=15, translation_xy_mm=(5, 10)
     )
+
+## Auto-Fit
+
+jobs.fit_engine.AutoFitEngine accepts an OK Workpiece, its matching SafeRegionResult, a vector design in mm, and UserSettings. The machine-mm workpiece center must be in origin_xy_mm, metadata["center_xy_mm"], or metadata["machine_pose"]["center_xy_mm"]; the pose angle can be supplied in metadata["machine_pose"]["angle_deg"] or UserSettings.workpiece_angle_deg. The current vision adapter stores image-pixel centers, so copy the calibrated CoordinateTransformer result into the machine-pose metadata before fitting. Missing or failed pose returns NO_VALID_PLACEMENT.
+
+The relative design angle is added to the workpiece pose. CENTER_FIT fixes the design center to the workpiece center; USER_POSITION_FIT uses user_position_xy_mm; MAX_SIZE_FIT searches valid points in the safe region and selects the largest scale it finds. Scale search uses exact Shapely geometry checks and never clips an outside design. MAX_SIZE_FIT samples a bounded position grid (up to 41×41 candidates), so its best placement depends on position_step_mm and max_position_candidates.
+
+fit_jobs accepts multiple EngravingJob items, a safe-region mapping keyed by Workpiece ID, and settings keyed by job ID. Jobs on the same Workpiece are fit in order; prior successful designs are reserved, with optional job_clearance_mm. The same VectorEngravingDesign object can be assigned to multiple Workpieces. A different design is assigned per job by supplying a different job.design.
+
+    from jobs.fit_engine import AutoFitEngine, UserSettings
+
+    engine = AutoFitEngine()
+    result = engine.fit(
+        workpiece, safe_region, vector_design,
+        UserSettings(strategy="MAX_SIZE_FIT", relative_angle_deg=5.0),
+    )
+    if result.status.value == "NO_VALID_PLACEMENT":
+        print(result.errors)
+
+Fit scales are sampled from the theoretical bounding-box upper limit down to min_scale using scale_scan_steps; the highest feasible sampled interval is refined by binary search. Increasing scale_scan_steps can catch narrower feasible bands at additional compute cost. The final accepted result is always rechecked with exact geometry coverage and forbidden-area intersections.
