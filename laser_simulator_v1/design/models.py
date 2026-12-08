@@ -1,13 +1,5 @@
-from __future__ import annotations
-from dataclasses import dataclass, field
-from typing import Any
+"""Compatibility import for the original vector EngravingDesign model."""
 
-@dataclass(slots=True)
-class EngravingDesign:
-    design_id: str
-    name: str
-    geometry: Any = None
-    source_path: str | None = None
-    units: str = "mm"
-    metadata: dict[str, Any] = field(default_factory=dict)
+from design.design_model import VectorEngravingDesign as EngravingDesign
 
+__all__ = ["EngravingDesign"]

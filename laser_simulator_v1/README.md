@@ -89,3 +89,23 @@ For a Workspace overlay, call image_view.set_geometry_previews([safe], transform
 Run geometry tests with:
 
     ..\.venv\Scripts\python.exe -m unittest tests.test_geometry_processing -v
+
+## Design processing
+
+The Design Library in the left panel can create text outlines, import DXF/SVG/PNG/JPG, preview a selected design in Workspace, save it, and delete it. Saved manifests and raster sidecar files are stored under output/designs and restored when the application starts.
+
+Text uses the selected TTF/OTF file and a size in millimetres. DXF modelspace imports LINE, ARC, CIRCLE, POLYLINE, LWPOLYLINE, and SPLINE; curves are flattened with a default maximum sagitta of 0.1 mm. DXF units come from $INSUNITS; unitless files require the explicit load_dxf(path, units="mm") API instead of a guessed scale.
+
+SVG paths and basic line/polyline/polygon/rect/circle/ellipse shapes are converted to Shapely geometry. Root width/height and viewBox preserve the declared SVG physical ratio, CSS physical units are converted to mm, and SVG's downward Y axis is mapped to machine-style upward Y. Complex clipping, masks, filters, embedded images, and use references are not expanded by this loader.
+
+PNG/JPG pixels remain in a RasterEngravingDesign with source bytes retained separately. If the file has no DPI metadata, the import dialog asks for its known physical width; height is calculated from pixel aspect ratio. The code does not assume a pixel-to-mm ratio. VectorEngravingDesign and RasterEngravingDesign are separate types. Vector scale/rotation/translation and non-destructive raster placement transforms are available from design.design_normalizer.
+
+Programmatic example:
+
+    from design.dxf_loader import load_dxf
+    from design.design_normalizer import transform_vector_design
+
+    design = load_dxf("part.dxf")  # uses DXF $INSUNITS
+    moved = transform_vector_design(
+        design, scale_x=1.2, rotation_deg=15, translation_xy_mm=(5, 10)
+    )

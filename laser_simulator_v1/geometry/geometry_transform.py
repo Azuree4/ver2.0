@@ -3,13 +3,49 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 import numpy as np
+from shapely import make_valid
 from shapely import transform as shapely_transform
+from shapely.affinity import rotate, scale, translate
 from shapely.geometry.base import BaseGeometry
 
 from geometry.polygon_operations import GeometryProcessingError, make_valid_polygonal
 
 if TYPE_CHECKING:
     from calibration.coordinate_transform import CoordinateTransformer
+
+
+def transform_design_geometry(
+    geometry: BaseGeometry,
+    *,
+    scale_factor: float = 1.0,
+    rotation_deg: float = 0.0,
+    position_xy_mm: tuple[float, float] | None = None,
+    translation_xy_mm: tuple[float, float] = (0.0, 0.0),
+) -> BaseGeometry:
+    """Uniformly scale/rotate a vector design around its bbox center, then place it."""
+    if geometry is None or geometry.is_empty:
+        raise ValueError("Không thể biến đổi geometry thiết kế rỗng.")
+    if len(translation_xy_mm) != 2:
+        raise ValueError("translation_xy_mm cần đúng hai tọa độ.")
+    values = [scale_factor, rotation_deg, *translation_xy_mm]
+    if position_xy_mm is not None:
+        if len(position_xy_mm) != 2:
+            raise ValueError("position_xy_mm cần đúng hai tọa độ.")
+        values.extend(position_xy_mm)
+    if not np.isfinite(values).all() or scale_factor <= 0:
+        raise ValueError("Scale phải dương và các tọa độ/góc phải hữu hạn.")
+    if not geometry.is_valid:
+        geometry = make_valid(geometry)
+    min_x, min_y, max_x, max_y = geometry.bounds
+    center = ((min_x + max_x) / 2.0, (min_y + max_y) / 2.0)
+    result = scale(geometry, xfact=scale_factor, yfact=scale_factor, origin=center)
+    result = rotate(result, rotation_deg, origin=center, use_radians=False)
+    if position_xy_mm is not None:
+        offset_x = position_xy_mm[0] - center[0] + translation_xy_mm[0]
+        offset_y = position_xy_mm[1] - center[1] + translation_xy_mm[1]
+    else:
+        offset_x, offset_y = translation_xy_mm
+    return translate(result, xoff=offset_x, yoff=offset_y)
 
 
 def pixel_geometry_to_mm(

@@ -63,3 +63,29 @@ Ngày cập nhật: 2026-12-08
 - Chưa kiểm tra được YAML qua config.loader trong môi trường hiện tại do thiếu PyYAML; package này đã có trong requirements.txt. Có thể khởi tạo SafeRegionBuilder.from_config bằng mapping Python tương đương; test cấu hình vùng cấm dạng tọa độ đã đạt.
 - Hạn chế: chưa có calibration đo thực; mask YOLO có thể không giữ lỗ trong phôi, khi đó cần truyền contour lỗ tường minh. Preview ngược hiện hỗ trợ homography raw, chưa hỗ trợ tái áp méo ống kính cho homography undistorted.
 - Geometry API đã sẵn sàng cho caller; GUI chưa có nút tự động tạo safe region từ danh sách phôi. Không kết nối phần cứng laser và không triển khai phase tiếp theo.
+
+## Phase 6 — Design processing
+
+- Đã thêm design/design_model.py với VectorEngravingDesign và RasterEngravingDesign tách biệt; EngravingDesign cũ được giữ tương thích dưới dạng alias cho vector.
+- Đã thêm text_generator.py tạo outline vector từ font TTF/OTF được chọn, kích thước và khoảng cách theo mm.
+- Đã thêm dxf_loader.py hỗ trợ modelspace LINE, ARC, CIRCLE, POLYLINE, LWPOLYLINE, SPLINE; cung đơn vị DXF sang mm và yêu cầu units tường minh nếu DXF không khai báo đơn vị.
+- Đã thêm svg_loader.py chuyển path và shape cơ bản sang Shapely, hỗ trợ curve/path commands, transform, viewBox và các đơn vị vật lý; bảo toàn tỉ lệ viewport.
+- Đã thêm image_loader.py giữ pixel array và byte nguồn raster. Ảnh không có DPI yêu cầu physical_size_mm; GUI hỏi chiều rộng đã biết và tính chiều cao theo tỉ lệ pixel.
+- Đã thêm design_normalizer.py chuẩn hóa tọa độ vector sang mm và hỗ trợ scale/rotate/translate; raster transform lưu dưới dạng ma trận, không resample dữ liệu gốc.
+- Đã thêm design_preview.py và giao diện Design Library trong MainWindow để tạo text, nhập file, preview, lưu, nạp lại và xóa thiết kế. Repository lưu vector dạng WKB trong JSON và raster dưới dạng asset kèm manifest.
+- Đã thêm test cho các định dạng, đơn vị, tỉ lệ, biến đổi, persistence và hiển thị GUI.
+
+## Kiểm thử phase 6
+
+- Lệnh: ..\.venv\Scripts\python.exe -m unittest tests.test_design_processing -v.
+- Kết quả phase riêng: 15 test design đạt, gồm import sáu loại DXF entity, unitless DXF, SVG path/hole/curve, ảnh raster, text outline, phép biến đổi, lưu/nạp/xóa và Workspace preview.
+- Kiểm tra cuối: unittest discover -s tests -v đạt 46/46 test; compileall cho calibration, config, controller, design, geometry, jobs, tests, ui, vision và workpiece đạt.
+- Đã đọc thử ba DXF thực có sẵn trong ../mapping mà không sửa file nguồn: hinh_chu_nhat00.dxf (1 entity), mo_bia00.dxf (23), vanh_khuyen00.dxf (6). Cả ba khai báo mm, tải thành geometry hợp lệ; bbox lần lượt là 90×60 mm, xấp xỉ 88.28×57.20 mm và 57.20×57.20 mm.
+
+## Giới hạn phase 6
+
+- DXF chỉ đọc modelspace; INSERT/block, hatch, dimension, text entity và các entity khác bị bỏ qua, được ghi vào metadata ignored_entity_types.
+- SPLINE/ARC/CIRCLE được xấp xỉ bằng polyline với sagitta mặc định 0.1 mm; có thể giảm tolerance để tăng độ mịn và dung lượng geometry.
+- SVG clipping/mask/filter/use và CSS style phức tạp chưa được giải khai. Text outline phụ thuộc font file người dùng chọn; kerning nâng cao chưa áp dụng.
+- PNG/JPG không có DPI cần kích thước vật lý do người dùng cung cấp; dữ liệu byte/pixel gốc không bị scale nội bộ.
+- Chưa có calibration bàn để đặt design lên ảnh camera theo machine mm; Workspace hiện preview design trong một khung mm độc lập. Chỉ mô phỏng, không kết nối laser.

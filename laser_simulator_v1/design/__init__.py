@@ -1,3 +1,11 @@
 from .models import EngravingDesign
-__all__ = ["EngravingDesign"]
+from .design_model import Design, DesignRepository, RasterEngravingDesign, VectorEngravingDesign
+
+__all__ = [
+    "Design",
+    "DesignRepository",
+    "EngravingDesign",
+    "RasterEngravingDesign",
+    "VectorEngravingDesign",
+]
 
