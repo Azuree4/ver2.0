@@ -89,7 +89,7 @@ class MainWindow(QMainWindow):
         toolbar.addWidget(self.detect_button)
         toolbar.addWidget(self.fit_button)
         toolbar.addStretch(1)
-        self.image_label = QLabel("Má»Ÿ áº£nh Ä‘á»ƒ báº¯t Ä‘áº§u")
+        self.image_label = QLabel("Mở ảnh để bắt đầu")
         toolbar.addWidget(self.image_label)
         center_layout.addLayout(toolbar)
         self.workspace_tabs = QTabWidget()
@@ -115,22 +115,22 @@ class MainWindow(QMainWindow):
         right_layout.addWidget(QLabel("Properties Panel"))
         properties = QGroupBox("Selection")
         form = QFormLayout(properties)
-        self.property_name = QLabel("â€”")
-        self.property_type = QLabel("â€”")
-        self.property_position = QLabel("â€”")
-        self.property_angle = QLabel("â€”")
-        self.property_confidence = QLabel("â€”")
-        self.property_pose_confidence = QLabel("â€”")
-        self.property_status = QLabel("â€”")
-        self.property_geometry = QLabel("?")
-        self.property_machine_position = QLabel("Ch?a hi?u chu?n")
-        self.property_machine_angle = QLabel("?")
+        self.property_name = QLabel("—")
+        self.property_type = QLabel("—")
+        self.property_position = QLabel("—")
+        self.property_angle = QLabel("—")
+        self.property_confidence = QLabel("—")
+        self.property_pose_confidence = QLabel("—")
+        self.property_status = QLabel("—")
+        self.property_geometry = QLabel("—")
+        self.property_machine_position = QLabel("Chưa hiệu chuẩn")
+        self.property_machine_angle = QLabel("—")
         self.design_assignment = QComboBox()
         self.fit_strategy = QComboBox()
         self.fit_strategy.addItems(["CENTER_FIT", "MAX_SIZE_FIT", "USER_POSITION_FIT"])
         self.relative_angle = QDoubleSpinBox()
         self.relative_angle.setRange(-3600, 3600)
-        self.relative_angle.setSuffix("?")
+        self.relative_angle.setSuffix("°")
         form.addRow("Name", self.property_name)
         form.addRow("Type", self.property_type)
         form.addRow("Center (image px)", self.property_position)
@@ -161,7 +161,7 @@ class MainWindow(QMainWindow):
         self.processing_log = QPlainTextEdit()
         self.processing_log.setReadOnly(True)
         self.processing_log.setMaximumBlockCount(1000)
-        self.processing_log.setPlaceholderText("ThÃ´ng bÃ¡o xá»­ lÃ½ sáº½ hiá»ƒn thá»‹ táº¡i Ä‘Ã¢y.")
+        self.processing_log.setPlaceholderText("Thông báo xử lý sẽ hiển thị tại đây.")
         log_layout.addWidget(self.processing_log)
         root_layout.addWidget(log_group)
         self.setCentralWidget(root)
@@ -211,7 +211,7 @@ class MainWindow(QMainWindow):
         self._clear_properties()
         self.current_image_path = path
         self.image_label.setText(Path(path).name)
-        self.statusBar().showMessage(f"Image loaded: {width} Ã— {height}")
+        self.statusBar().showMessage(f"Image loaded: {width} × {height}")
 
     @Slot(object)
     def _show_workpieces(self, workpieces: object) -> None:
@@ -256,28 +256,28 @@ class MainWindow(QMainWindow):
             contour = np.asarray(workpiece.contour).reshape(-1, 2)
             x, y, width, height = cv2.boundingRect(contour.astype(np.int32))
             area = abs(cv2.contourArea(contour.astype(np.float32)))
-            self.property_geometry.setText(f"{width}?{height} px; area {area:.0f} px?")
+            self.property_geometry.setText(f"{width}×{height} px; area {area:.0f} px²")
         self.property_machine_position.setText("Calibration unavailable")
-        self.property_machine_angle.setText("?")
+        self.property_machine_angle.setText("—")
         state = self._fit_state
         if state is not None and instance_id in state["workpieces"]:
             machine_wp = state["workpieces"][instance_id]
             if machine_wp.origin_xy_mm is not None:
                 self.property_machine_position.setText(f"({machine_wp.origin_xy_mm[0]:.2f}, {machine_wp.origin_xy_mm[1]:.2f}) mm")
-            if machine_wp.angle_deg is not None: self.property_machine_angle.setText(f"{machine_wp.angle_deg:.2f}?")
+            if machine_wp.angle_deg is not None: self.property_machine_angle.setText(f"{machine_wp.angle_deg:.2f}°")
         self.property_type.setText(workpiece.class_name)
         self.property_position.setText(
-            "â€”" if workpiece.center_xy_px is None else
+            "—" if workpiece.center_xy_px is None else
             f"({workpiece.center_xy_px[0]:.1f}, {workpiece.center_xy_px[1]:.1f}) px"
         )
         self.property_angle.setText(
-            "â€”" if workpiece.angle_deg is None else f"{workpiece.angle_deg:.2f}Â°"
+            "—" if workpiece.angle_deg is None else f"{workpiece.angle_deg:.2f}°"
         )
         self.property_confidence.setText(
-            "â€”" if workpiece.confidence is None else f"{workpiece.confidence:.3f}"
+            "—" if workpiece.confidence is None else f"{workpiece.confidence:.3f}"
         )
         self.property_pose_confidence.setText(
-            "n/a (pipeline khÃ´ng cung cáº¥p)" if workpiece.pose_confidence is None
+            "n/a (pipeline không cung cấp)" if workpiece.pose_confidence is None
             else f"{workpiece.pose_confidence:.3f}"
         )
         self.property_status.setText(
@@ -352,7 +352,7 @@ class MainWindow(QMainWindow):
                 try:
                     design = load_dxf(source)
                 except DesignLoadError as exc:
-                    if "khÃ´ng khai bÃ¡o Ä‘Æ¡n vá»‹" not in str(exc):
+                    if "không khai báo đơn vị" not in str(exc):
                         raise
                     unit, accepted = QInputDialog.getItem(
                         self, "DXF units", "Choose the file's declared drawing unit",
@@ -375,7 +375,7 @@ class MainWindow(QMainWindow):
                         pixel_width, pixel_height = image.size
                     width_text, accepted = QInputDialog.getText(
                         self, "Raster physical width",
-                        f"Enter known physical width in mm ({pixel_width} Ã— {pixel_height} px)",
+                        f"Enter known physical width in mm ({pixel_width} × {pixel_height} px)",
                     )
                     if not accepted:
                         return
@@ -488,17 +488,17 @@ class MainWindow(QMainWindow):
         return {wp_id: UserSettings(strategy=strategy, relative_angle_deg=angle) for wp_id in self._workpieces_by_id}
 
     def _auto_fit_all(self) -> None:
-        if not self.workpieces: self._append_log("Auto Fit: ch?a c? ph?i."); return
+        if not self.workpieces: self._append_log("Auto Fit: chưa có phôi."); return
         workpieces=list(self.workpieces); assignments=dict(self._assignments); designs=dict(self._designs_by_id); settings=self._settings_snapshot()
         self.controller.run_task("auto_fit", lambda: auto_fit_all(workpieces, assignments, designs, settings))
 
     def _validate_all(self) -> None:
-        if self._fit_state is None: self._append_log("Validate All: ch?a c? k?t qu? Auto-Fit."); return
+        if self._fit_state is None: self._append_log("Validate All: chưa có kết quả Auto-Fit."); return
         state=self._fit_state; workpieces=list(self.workpieces)
         self.controller.run_task("validate", lambda: validate_all(state, workpieces))
 
     def _simulate(self) -> None:
-        if self._fit_state is None: self._append_log("Simulation: ch?y Auto Fit All tr??c."); return
+        if self._fit_state is None: self._append_log("Simulation: chạy Auto Fit All trước."); return
         state=self._fit_state
         def build():
             cfg=state["config"]; machine=cfg["machine"]
@@ -517,7 +517,7 @@ class MainWindow(QMainWindow):
             fits=list(result["fits"].values())
             for job in result["jobs"]:
                 fit=result["fits"][job.job_id]
-                if fit.success: self._append_log(f"{job.workpiece.instance_id}: fitted scale={fit.scale:.4g}, angle={fit.angle_deg:.2f}?")
+                if fit.success: self._append_log(f"{job.workpiece.instance_id}: fitted scale={fit.scale:.4g}, angle={fit.angle_deg:.2f}°")
             cfg=result["config"]; self.machine_view.set_image(self._machine_workspace.render(result["safe_regions"].values(), fits))
             self.workspace_tabs.setCurrentWidget(self.machine_view)
             self._append_log(f"Auto Fit All complete: {sum(f.success for f in fits)}/{len(fits)} valid; calibration enabled.")
@@ -530,7 +530,7 @@ class MainWindow(QMainWindow):
                     wp = self._workpieces_by_id[wp_id]
                     confidence = "n/a" if wp.confidence is None else f"{wp.confidence:.3f}"
                     item_widget.setText(f"{wp.instance_id}  {wp.class_name}  conf={confidence}  [{ 'VALID' if validation['valid'] else 'INVALID' }]")
-            for wp_id, item in result.items(): self._append_log(f"{wp_id}: {'VALID' if item['valid'] else 'INVALID'}" + (" ? " + "; ".join(item['errors']) if item['errors'] else ""))
+            for wp_id, item in result.items(): self._append_log(f"{wp_id}: {'VALID' if item['valid'] else 'INVALID'}" + (" — " + "; ".join(item['errors']) if item['errors'] else ""))
         elif task_id == "simulation":
             self._simulation=result
             self.simulation_view.set_image(self._machine_workspace.render(self._fit_state["safe_regions"].values(), self._fit_state["fits"].values(), result))
@@ -547,13 +547,13 @@ class MainWindow(QMainWindow):
             for wp in self.workpieces: self.property_status.setText(f"NO VALID PLACEMENT: {reason}")
 
     def _clear_properties(self) -> None:
-        self.property_name.setText("â€”")
-        self.property_type.setText("â€”")
-        self.property_position.setText("â€”")
-        self.property_angle.setText("â€”")
-        self.property_confidence.setText("â€”")
-        self.property_pose_confidence.setText("â€”")
-        self.property_status.setText("â€”")
+        self.property_name.setText("—")
+        self.property_type.setText("—")
+        self.property_position.setText("—")
+        self.property_angle.setText("—")
+        self.property_confidence.setText("—")
+        self.property_pose_confidence.setText("—")
+        self.property_status.setText("—")
 
     @Slot(str, str)
     def _show_image_error(self, path: str, reason: str) -> None:
@@ -570,7 +570,7 @@ class MainWindow(QMainWindow):
         self.auto_fit_button.setEnabled(not busy)
         self.validate_button.setEnabled(not busy)
         self.simulate_button.setEnabled(not busy)
-        self.statusBar().showMessage("Loading imageâ€¦" if busy else "Ready")
+        self.statusBar().showMessage("Loading image…" if busy else "Ready")
 
     def closeEvent(self, event) -> None:
         self.controller.shutdown()

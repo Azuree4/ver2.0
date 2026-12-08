@@ -25,7 +25,7 @@ class AppController(QObject):
     @Slot(str)
     def open_image(self, path: str) -> None:
         if self._thread is not None and self._thread.isRunning():
-            self.log_message.emit("Äang xá»­ lÃ½ yÃªu cáº§u trÆ°á»›c; vui lÃ²ng Ä‘á»£i.")
+            self.log_message.emit("Đang xử lý yêu cầu trước; vui lòng đợi.")
             return
         image_path = Path(path)
         thread = QThread(self)
@@ -40,13 +40,13 @@ class AppController(QObject):
         thread.finished.connect(thread.deleteLater)
         self._thread, self._worker = thread, worker
         self.busy_changed.emit(True)
-        self.log_message.emit(f"Äang má»Ÿ áº£nh: {image_path.name}")
+        self.log_message.emit(f"Đang mở ảnh: {image_path.name}")
         thread.start()
 
     def run_task(self, task_id: str, function) -> None:
         """Run CPU/file work away from the GUI thread and report its result by signal."""
         if self._thread is not None and self._thread.isRunning():
-            self.log_message.emit("?ang x? l? y?u c?u tr??c; vui l?ng ??i.")
+            self.log_message.emit("Đang xử lý yêu cầu trước; vui lòng đợi.")
             return
         thread = QThread(self)
         worker = FunctionWorker(task_id, function)
@@ -60,16 +60,16 @@ class AppController(QObject):
         thread.finished.connect(thread.deleteLater)
         self._thread, self._worker = thread, worker
         self.busy_changed.emit(True)
-        self.log_message.emit(f"?ang x? l? t?c v? {task_id} tr?n worker thread?")
+        self.log_message.emit(f"Đang xử lý tác vụ {task_id} trên worker thread…")
         thread.start()
 
     @Slot()
     def detect_workpieces(self) -> None:
         if self._thread is not None and self._thread.isRunning():
-            self.log_message.emit("Äang xá»­ lÃ½ yÃªu cáº§u trÆ°á»›c; vui lÃ²ng Ä‘á»£i.")
+            self.log_message.emit("Đang xử lý yêu cầu trước; vui lòng đợi.")
             return
         if self._current_image is None:
-            self.log_message.emit("ChÆ°a cÃ³ áº£nh. HÃ£y má»Ÿ áº£nh trÆ°á»›c khi nháº­n diá»‡n.")
+            self.log_message.emit("Chưa có ảnh. Hãy mở ảnh trước khi nhận diện.")
             return
         thread = QThread(self)
         worker = VisionWorker(self._current_image.copy())
@@ -83,7 +83,7 @@ class AppController(QObject):
         thread.finished.connect(thread.deleteLater)
         self._thread, self._worker = thread, worker
         self.busy_changed.emit(True)
-        self.log_message.emit("Äang cháº¡y YOLO11-seg vÃ  Æ°á»›c lÆ°á»£ng pose trÃªn worker threadâ€¦")
+        self.log_message.emit("Đang chạy YOLO11-seg và ước lượng pose trên worker thread…")
         thread.start()
 
     @Slot(object, str, int, int)
@@ -91,19 +91,19 @@ class AppController(QObject):
         self._current_image = image.copy()
         self.workpieces = []
         self.image_loaded.emit(image, path, width, height)
-        self.log_message.emit(f"ÄÃ£ má»Ÿ áº£nh {Path(path).name} ({width} Ã— {height}).")
+        self.log_message.emit(f"Đã mở ảnh {Path(path).name} ({width} × {height}).")
 
     @Slot(str, str)
     def _on_image_failed(self, path: str, reason: str) -> None:
         self.image_load_failed.emit(path, reason)
-        self.log_message.emit(f"KhÃ´ng má»Ÿ Ä‘Æ°á»£c áº£nh: {reason}")
+        self.log_message.emit(f"Không mở được ảnh: {reason}")
 
     @Slot(object)
     def _on_workpieces_ready(self, workpieces: object) -> None:
         self.workpieces = list(workpieces)
         self.workpieces_ready.emit(self.workpieces)
         if not self.workpieces:
-            self.log_message.emit("KhÃ´ng tÃ¬m tháº¥y phÃ´i trong áº£nh.")
+            self.log_message.emit("Không tìm thấy phôi trong ảnh.")
             return
         counts = {}
         for workpiece in self.workpieces:
@@ -111,16 +111,16 @@ class AppController(QObject):
             if workpiece.status != "OK":
                 self.log_message.emit(
                     f"{workpiece.instance_id} ({workpiece.class_name}): "
-                    f"{workpiece.status} â€” {workpiece.error}"
+                    f"{workpiece.status} — {workpiece.error}"
                 )
         summary = ", ".join(f"{status}: {count}" for status, count in counts.items())
-        self.log_message.emit(f"Nháº­n diá»‡n xong {len(self.workpieces)} instance. {summary}")
+        self.log_message.emit(f"Nhận diện xong {len(self.workpieces)} instance. {summary}")
 
     @Slot(str)
     def _on_vision_failed(self, reason: str) -> None:
         self.workpieces = []
         self.workpieces_ready.emit([])
-        self.log_message.emit(f"Lá»—i pipeline nháº­n diá»‡n: {reason}")
+        self.log_message.emit(f"Lỗi pipeline nhận diện: {reason}")
 
     @Slot()
     def _on_thread_finished(self) -> None:
