@@ -1,12 +1,13 @@
-from __future__ import annotations
+﻿from __future__ import annotations
 from pathlib import Path
 from PySide6.QtCore import Qt, Slot
 from PySide6.QtWidgets import (
     QFileDialog, QLabel, QListWidget, QMainWindow, QMessageBox, QPlainTextEdit,
     QSplitter, QVBoxLayout, QWidget, QHBoxLayout, QPushButton, QFormLayout, QGroupBox,
-    QInputDialog,
+    QInputDialog, QTabWidget, QComboBox, QDoubleSpinBox,
 )
 import numpy as np
+import cv2
 from controller.app_controller import AppController
 from design.design_model import Design, DesignRepository, VectorEngravingDesign
 from design.design_preview import render_design_preview
@@ -16,6 +17,9 @@ from design.image_loader import RasterLoadError, load_raster
 from design.svg_loader import load_svg
 from design.text_generator import text_to_design
 from ui.image_view import ImageView
+from ui.machine_workspace import MachineWorkspace
+from controller.workflow_service import auto_fit_all, validate_all
+from simulation.simulator import LaserSimulator
 
 class MainWindow(QMainWindow):
     def __init__(self, controller: AppController) -> None:
@@ -26,6 +30,11 @@ class MainWindow(QMainWindow):
         self._workpieces_by_id = {}
         self.design_repository = DesignRepository(Path(__file__).resolve().parents[1] / "output" / "designs")
         self._designs_by_id: dict[str, Design] = {}
+        self._assignments: dict[str, str] = {}
+        self._fit_state = None
+        self._validation = {}
+        self._simulation = None
+        self._machine_workspace = MachineWorkspace()
         self._saved_designs = self.design_repository.load_all()
         self._designs_by_id = {design.design_id: design for design in self._saved_designs}
         self.setWindowTitle("Laser Simulator V1")
@@ -80,11 +89,25 @@ class MainWindow(QMainWindow):
         toolbar.addWidget(self.detect_button)
         toolbar.addWidget(self.fit_button)
         toolbar.addStretch(1)
-        self.image_label = QLabel("Mở ảnh để bắt đầu")
+        self.image_label = QLabel("Má»Ÿ áº£nh Ä‘á»ƒ báº¯t Ä‘áº§u")
         toolbar.addWidget(self.image_label)
         center_layout.addLayout(toolbar)
+        self.workspace_tabs = QTabWidget()
         self.image_view = ImageView()
-        center_layout.addWidget(self.image_view, 1)
+        self.design_before_view = ImageView()
+        self.machine_view = ImageView()
+        self.simulation_view = ImageView()
+        self.workspace_tabs.addTab(self.image_view, "Camera / Detection")
+        self.workspace_tabs.addTab(self.design_before_view, "Design Before Fit")
+        self.workspace_tabs.addTab(self.machine_view, "Machine / After Fit")
+        self.workspace_tabs.addTab(self.simulation_view, "Simulation")
+        center_layout.addWidget(self.workspace_tabs, 1)
+        self.auto_fit_button = QPushButton("Auto Fit All")
+        self.validate_button = QPushButton("Validate All")
+        self.simulate_button = QPushButton("Simulation")
+        toolbar.addWidget(self.auto_fit_button)
+        toolbar.addWidget(self.validate_button)
+        toolbar.addWidget(self.simulate_button)
         center.setMinimumWidth(420)
 
         right = QWidget()
@@ -92,19 +115,34 @@ class MainWindow(QMainWindow):
         right_layout.addWidget(QLabel("Properties Panel"))
         properties = QGroupBox("Selection")
         form = QFormLayout(properties)
-        self.property_name = QLabel("—")
-        self.property_type = QLabel("—")
-        self.property_position = QLabel("—")
-        self.property_angle = QLabel("—")
-        self.property_confidence = QLabel("—")
-        self.property_pose_confidence = QLabel("—")
-        self.property_status = QLabel("—")
+        self.property_name = QLabel("â€”")
+        self.property_type = QLabel("â€”")
+        self.property_position = QLabel("â€”")
+        self.property_angle = QLabel("â€”")
+        self.property_confidence = QLabel("â€”")
+        self.property_pose_confidence = QLabel("â€”")
+        self.property_status = QLabel("â€”")
+        self.property_geometry = QLabel("?")
+        self.property_machine_position = QLabel("Ch?a hi?u chu?n")
+        self.property_machine_angle = QLabel("?")
+        self.design_assignment = QComboBox()
+        self.fit_strategy = QComboBox()
+        self.fit_strategy.addItems(["CENTER_FIT", "MAX_SIZE_FIT", "USER_POSITION_FIT"])
+        self.relative_angle = QDoubleSpinBox()
+        self.relative_angle.setRange(-3600, 3600)
+        self.relative_angle.setSuffix("?")
         form.addRow("Name", self.property_name)
         form.addRow("Type", self.property_type)
         form.addRow("Center (image px)", self.property_position)
         form.addRow("Angle (legacy deg)", self.property_angle)
         form.addRow("Confidence", self.property_confidence)
         form.addRow("Pose confidence", self.property_pose_confidence)
+        form.addRow("Geometry", self.property_geometry)
+        form.addRow("Machine XY", self.property_machine_position)
+        form.addRow("Machine angle", self.property_machine_angle)
+        form.addRow("Design", self.design_assignment)
+        form.addRow("Fit strategy", self.fit_strategy)
+        form.addRow("Relative angle", self.relative_angle)
         form.addRow("Status", self.property_status)
         right_layout.addWidget(properties)
         right_layout.addStretch(1)
@@ -123,7 +161,7 @@ class MainWindow(QMainWindow):
         self.processing_log = QPlainTextEdit()
         self.processing_log.setReadOnly(True)
         self.processing_log.setMaximumBlockCount(1000)
-        self.processing_log.setPlaceholderText("Thông báo xử lý sẽ hiển thị tại đây.")
+        self.processing_log.setPlaceholderText("ThÃ´ng bÃ¡o xá»­ lÃ½ sáº½ hiá»ƒn thá»‹ táº¡i Ä‘Ã¢y.")
         log_layout.addWidget(self.processing_log)
         root_layout.addWidget(log_group)
         self.setCentralWidget(root)
@@ -140,6 +178,12 @@ class MainWindow(QMainWindow):
         self.save_design_button.clicked.connect(self._save_selected_design)
         self.delete_design_button.clicked.connect(self._delete_selected_design)
         self.transform_design_button.clicked.connect(self._transform_selected_design)
+        self.design_assignment.currentIndexChanged.connect(self._assignment_changed)
+        self.auto_fit_button.clicked.connect(self._auto_fit_all)
+        self.validate_button.clicked.connect(self._validate_all)
+        self.simulate_button.clicked.connect(self._simulate)
+        self.controller.task_completed.connect(self._task_completed)
+        self.controller.task_failed.connect(self._task_failed)
         self.controller.image_loaded.connect(self._show_image)
         self.controller.workpieces_ready.connect(self._show_workpieces)
         self.controller.image_load_failed.connect(self._show_image_error)
@@ -157,13 +201,17 @@ class MainWindow(QMainWindow):
     @Slot(object, str, int, int)
     def _show_image(self, image: object, path: str, width: int, height: int) -> None:
         self.image_view.set_image(image)
+        self.design_before_view.set_image(np.full((420, 560, 3), 248, dtype=np.uint8))
+        self.machine_view.set_image(self._machine_workspace.render())
+        self.simulation_view.set_image(self._machine_workspace.render())
+        self._fit_state = None; self._validation = {}; self._simulation = None
         self.workpieces = []
         self._workpieces_by_id = {}
         self.object_list.clear()
         self._clear_properties()
         self.current_image_path = path
         self.image_label.setText(Path(path).name)
-        self.statusBar().showMessage(f"Image loaded: {width} × {height}")
+        self.statusBar().showMessage(f"Image loaded: {width} Ã— {height}")
 
     @Slot(object)
     def _show_workpieces(self, workpieces: object) -> None:
@@ -196,19 +244,40 @@ class MainWindow(QMainWindow):
         if workpiece is None:
             return
         self.property_name.setText(workpiece.instance_id)
+        self.design_assignment.blockSignals(True)
+        self.design_assignment.clear(); self.design_assignment.addItem("(unassigned)", None)
+        for did, design in self._designs_by_id.items(): self.design_assignment.addItem(design.name, did)
+        assigned = self._assignments.get(instance_id)
+        self.design_assignment.setCurrentIndex(max(0, self.design_assignment.findData(assigned)))
+        self.design_assignment.blockSignals(False)
+        if workpiece.contour is None:
+            self.property_geometry.setText("Contour unavailable")
+        else:
+            contour = np.asarray(workpiece.contour).reshape(-1, 2)
+            x, y, width, height = cv2.boundingRect(contour.astype(np.int32))
+            area = abs(cv2.contourArea(contour.astype(np.float32)))
+            self.property_geometry.setText(f"{width}?{height} px; area {area:.0f} px?")
+        self.property_machine_position.setText("Calibration unavailable")
+        self.property_machine_angle.setText("?")
+        state = self._fit_state
+        if state is not None and instance_id in state["workpieces"]:
+            machine_wp = state["workpieces"][instance_id]
+            if machine_wp.origin_xy_mm is not None:
+                self.property_machine_position.setText(f"({machine_wp.origin_xy_mm[0]:.2f}, {machine_wp.origin_xy_mm[1]:.2f}) mm")
+            if machine_wp.angle_deg is not None: self.property_machine_angle.setText(f"{machine_wp.angle_deg:.2f}?")
         self.property_type.setText(workpiece.class_name)
         self.property_position.setText(
-            "—" if workpiece.center_xy_px is None else
+            "â€”" if workpiece.center_xy_px is None else
             f"({workpiece.center_xy_px[0]:.1f}, {workpiece.center_xy_px[1]:.1f}) px"
         )
         self.property_angle.setText(
-            "—" if workpiece.angle_deg is None else f"{workpiece.angle_deg:.2f}°"
+            "â€”" if workpiece.angle_deg is None else f"{workpiece.angle_deg:.2f}Â°"
         )
         self.property_confidence.setText(
-            "—" if workpiece.confidence is None else f"{workpiece.confidence:.3f}"
+            "â€”" if workpiece.confidence is None else f"{workpiece.confidence:.3f}"
         )
         self.property_pose_confidence.setText(
-            "n/a (pipeline không cung cấp)" if workpiece.pose_confidence is None
+            "n/a (pipeline khÃ´ng cung cáº¥p)" if workpiece.pose_confidence is None
             else f"{workpiece.pose_confidence:.3f}"
         )
         self.property_status.setText(
@@ -235,7 +304,10 @@ class MainWindow(QMainWindow):
         if design is None:
             return
         try:
-            self.image_view.set_image(render_design_preview(design))
+            preview = render_design_preview(design)
+            self.design_before_view.set_image(preview)
+            self.image_view.set_image(preview)
+            self.workspace_tabs.setCurrentWidget(self.design_before_view)
             self.image_label.setText(f"Design: {design.name}")
             self.statusBar().showMessage(
                 f"{design.kind.title()} design | bounds mm: {design.bbox_xyxy_mm}"
@@ -280,7 +352,7 @@ class MainWindow(QMainWindow):
                 try:
                     design = load_dxf(source)
                 except DesignLoadError as exc:
-                    if "không khai báo đơn vị" not in str(exc):
+                    if "khÃ´ng khai bÃ¡o Ä‘Æ¡n vá»‹" not in str(exc):
                         raise
                     unit, accepted = QInputDialog.getItem(
                         self, "DXF units", "Choose the file's declared drawing unit",
@@ -303,7 +375,7 @@ class MainWindow(QMainWindow):
                         pixel_width, pixel_height = image.size
                     width_text, accepted = QInputDialog.getText(
                         self, "Raster physical width",
-                        f"Enter known physical width in mm ({pixel_width} × {pixel_height} px)",
+                        f"Enter known physical width in mm ({pixel_width} Ã— {pixel_height} px)",
                     )
                     if not accepted:
                         return
@@ -397,17 +469,91 @@ class MainWindow(QMainWindow):
         if self.design_list.count():
             self.design_list.setCurrentRow(min(row, self.design_list.count() - 1))
         else:
-            self.image_view.set_image(np.full((480, 640, 3), 250, dtype=np.uint8))
+            self.design_before_view.set_image(np.full((480, 640, 3), 250, dtype=np.uint8))
             self.image_label.setText("No design selected")
 
+    def _assignment_changed(self, _index: int) -> None:
+        item = self.object_list.currentItem()
+        if item is None: return
+        wp_id = item.data(Qt.ItemDataRole.UserRole)
+        design_id = self.design_assignment.currentData()
+        if design_id: self._assignments[wp_id] = design_id
+        else: self._assignments.pop(wp_id, None)
+        self._append_log(f"{wp_id}: design assignment {design_id or 'cleared'}")
+
+    def _settings_snapshot(self):
+        from jobs.fit_engine import UserSettings
+        strategy = self.fit_strategy.currentText()
+        angle = self.relative_angle.value()
+        return {wp_id: UserSettings(strategy=strategy, relative_angle_deg=angle) for wp_id in self._workpieces_by_id}
+
+    def _auto_fit_all(self) -> None:
+        if not self.workpieces: self._append_log("Auto Fit: ch?a c? ph?i."); return
+        workpieces=list(self.workpieces); assignments=dict(self._assignments); designs=dict(self._designs_by_id); settings=self._settings_snapshot()
+        self.controller.run_task("auto_fit", lambda: auto_fit_all(workpieces, assignments, designs, settings))
+
+    def _validate_all(self) -> None:
+        if self._fit_state is None: self._append_log("Validate All: ch?a c? k?t qu? Auto-Fit."); return
+        state=self._fit_state; workpieces=list(self.workpieces)
+        self.controller.run_task("validate", lambda: validate_all(state, workpieces))
+
+    def _simulate(self) -> None:
+        if self._fit_state is None: self._append_log("Simulation: ch?y Auto Fit All tr??c."); return
+        state=self._fit_state
+        def build():
+            cfg=state["config"]; machine=cfg["machine"]
+            simulation = LaserSimulator(machine["bed_width_mm"], machine["bed_height_mm"]).simulate(state["jobs"], state["fits"], state["safe_regions"])
+            simulation.errors.update(state["failures"])
+            simulation.valid = simulation.valid and not state["failures"]
+            return simulation
+        self.controller.run_task("simulation", build)
+
+    @Slot(str, object)
+    def _task_completed(self, task_id: str, result: object) -> None:
+        if task_id == "auto_fit":
+            self._fit_state=result
+            if self.object_list.currentItem() is not None: self._select_workpiece(self.object_list.currentItem(), None)
+            for wp_id, failure in result["failures"].items(): self._append_log(f"{wp_id}: Auto-Fit failed: {'; '.join(failure)}")
+            fits=list(result["fits"].values())
+            for job in result["jobs"]:
+                fit=result["fits"][job.job_id]
+                if fit.success: self._append_log(f"{job.workpiece.instance_id}: fitted scale={fit.scale:.4g}, angle={fit.angle_deg:.2f}?")
+            cfg=result["config"]; self.machine_view.set_image(self._machine_workspace.render(result["safe_regions"].values(), fits))
+            self.workspace_tabs.setCurrentWidget(self.machine_view)
+            self._append_log(f"Auto Fit All complete: {sum(f.success for f in fits)}/{len(fits)} valid; calibration enabled.")
+        elif task_id == "validate":
+            self._validation=result
+            for row in range(self.object_list.count()):
+                item_widget = self.object_list.item(row); wp_id = item_widget.data(Qt.ItemDataRole.UserRole)
+                validation = result.get(wp_id)
+                if validation is not None:
+                    wp = self._workpieces_by_id[wp_id]
+                    confidence = "n/a" if wp.confidence is None else f"{wp.confidence:.3f}"
+                    item_widget.setText(f"{wp.instance_id}  {wp.class_name}  conf={confidence}  [{ 'VALID' if validation['valid'] else 'INVALID' }]")
+            for wp_id, item in result.items(): self._append_log(f"{wp_id}: {'VALID' if item['valid'] else 'INVALID'}" + (" ? " + "; ".join(item['errors']) if item['errors'] else ""))
+        elif task_id == "simulation":
+            self._simulation=result
+            self.simulation_view.set_image(self._machine_workspace.render(self._fit_state["safe_regions"].values(), self._fit_state["fits"].values(), result))
+            self.workspace_tabs.setCurrentWidget(self.simulation_view)
+            for wp_id, errs in result.errors.items(): self._append_log(f"{wp_id}: Simulation invalid: {'; '.join(errs)}")
+            for n, wp_id in enumerate(result.workpiece_order, 1): self._append_log(f"Simulation order {n}: {wp_id}")
+            self._append_log(f"Simulation {'VALID' if result.valid else 'INVALID'}; {len(result.steps)} motion steps (laser ON only on engrave vectors).")
+
+    @Slot(str, str)
+    def _task_failed(self, task_id: str, reason: str) -> None:
+        self._append_log(f"{task_id} failed: {reason}")
+        self.statusBar().showMessage(f"{task_id} failed: {reason}", 10000)
+        if task_id == "auto_fit":
+            for wp in self.workpieces: self.property_status.setText(f"NO VALID PLACEMENT: {reason}")
+
     def _clear_properties(self) -> None:
-        self.property_name.setText("—")
-        self.property_type.setText("—")
-        self.property_position.setText("—")
-        self.property_angle.setText("—")
-        self.property_confidence.setText("—")
-        self.property_pose_confidence.setText("—")
-        self.property_status.setText("—")
+        self.property_name.setText("â€”")
+        self.property_type.setText("â€”")
+        self.property_position.setText("â€”")
+        self.property_angle.setText("â€”")
+        self.property_confidence.setText("â€”")
+        self.property_pose_confidence.setText("â€”")
+        self.property_status.setText("â€”")
 
     @Slot(str, str)
     def _show_image_error(self, path: str, reason: str) -> None:
@@ -421,9 +567,11 @@ class MainWindow(QMainWindow):
     def _set_busy(self, busy: bool) -> None:
         self.open_button.setEnabled(not busy)
         self.detect_button.setEnabled(not busy)
-        self.statusBar().showMessage("Loading image…" if busy else "Ready")
+        self.auto_fit_button.setEnabled(not busy)
+        self.validate_button.setEnabled(not busy)
+        self.simulate_button.setEnabled(not busy)
+        self.statusBar().showMessage("Loading imageâ€¦" if busy else "Ready")
 
     def closeEvent(self, event) -> None:
         self.controller.shutdown()
         super().closeEvent(event)
-

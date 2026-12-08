@@ -112,3 +112,26 @@ Ngày cập nhật: 2026-12-08
 - Auto-Fit chỉ nhận vector geometry mm. RasterEngravingDesign chưa có thuật toán raster placement/clearance.
 - Workpiece hiện từ vision adapter có tâm pixel, không phải tâm machine-mm. Caller cần đưa kết quả CoordinateTransformer vào origin_xy_mm hoặc machine_pose metadata; engine không đoán pixel-to-mm hay tạo pose thay thế.
 - fit_jobs xử lý tuần tự theo thứ tự jobs; job trước được ưu tiên khi hai thiết kế không thể cùng vừa trên phôi.
+
+
+## Phase 8 ? Desktop workflow and simulation UI
+
+- Expanded MainWindow with four Workspace tabs: camera/detection, design before fit, calibrated machine workspace after fit, and software simulation. Existing Text, DXF, SVG, and raster import/library flows remain available.
+- Added per-workpiece design assignment, shared/per-workpiece design support, strategy and relative-angle controls, plus Auto Fit All, Validate All, and Simulation actions.
+- Added controller task workers so Auto-Fit, validation, and simulation execute off the GUI thread. Processing Log reports calibration, geometry, fit, validation, and simulation failures per workpiece where available.
+- Added machine bed rendering with a bottom-left origin, millimetre grid, safe region, forbidden regions, fitted geometry, rapid travel (laser expected OFF), and engraving vectors (laser expected ON), including instance processing order.
+- Simulation is a display-only plan generated from successful fits; it rechecks exact safe-region collision and machine-bed bounds and does not connect to hardware.
+- Calibration remains disabled by default. Auto-Fit refuses to create machine poses until a valid configured homography (and camera calibration when required) is available. Raster data remains preserved but the existing Auto-Fit engine only supports vector placement.
+
+### Phase 8 verification
+
+- `..\.venv\Scripts\python.exe -m unittest discover -s tests` ? 65 tests passed.
+- `..\.venv\Scripts\python.exe -m compileall -q .` ? passed.
+- Offscreen MainWindow smoke check ? passed; the four workspace tabs and controls instantiate.
+
+### Phase 8 limitations
+
+- There is no calibration capture/setup wizard in this phase; users must provide the previously defined camera and homography JSON files and enable calibration in `config/app_config.yaml`.
+- Safe margins and forbidden regions still use the project configuration values; defaults are zero margins and empty forbidden lists, so these should be set to measured project requirements before relying on fit previews.
+- Raster engraving placement/simulation is not implemented; a raster design receives an explicit unsupported-fit error while its source pixels remain intact.
+- Simulation does not generate G-code or communicate with a laser/CNC controller. Its laser ON/OFF labels describe the preview plan only.
