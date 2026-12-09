@@ -3,6 +3,7 @@ from __future__ import annotations
 import unittest
 from types import SimpleNamespace
 
+import cv2
 import numpy as np
 
 from vision.pose_estimator import PoseEstimate
@@ -27,6 +28,16 @@ class FakePoseEstimator:
             center_xy_px_bottom_left=(5.0, float(image_height - 6)),
             angle_deg=30.0,
             axis_endpoints_xy_px=((5.0, 5.0), (15.0, 5.0)),
+        )
+
+
+class CenterPoseEstimator:
+    def estimate(self, image_height, detection):
+        return PoseEstimate(
+            center_xy_px=(60.0, 60.0),
+            center_xy_px_bottom_left=(60.0, float(image_height - 61)),
+            angle_deg=0.0,
+            axis_endpoints_xy_px=((60.0, 60.0), (70.0, 60.0)),
         )
 
 
@@ -55,13 +66,61 @@ class VisionAdapterTests(unittest.TestCase):
         workpieces = adapter.process_image(np.zeros((20, 20, 3), dtype=np.uint8))
 
         self.assertEqual([wp.instance_id for wp in workpieces], ["WP-001", "WP-002", "WP-003"])
-        self.assertEqual([wp.status for wp in workpieces], ["OK", "OK", "POSE_FAILED"])
+        self.assertEqual(
+            [wp.status for wp in workpieces],
+            ["HOLE_UNVERIFIED", "OK", "POSE_FAILED"],
+        )
         self.assertEqual(workpieces[0].angle_deg, 30.0)
         self.assertEqual(workpieces[2].center_xy_px, None)
         self.assertEqual(workpieces[2].angle_deg, None)
         self.assertIsNotNone(workpieces[0].mask)
         self.assertIsNotNone(workpieces[0].contour)
         self.assertEqual(workpieces[0].pose_confidence, None)
+        self.assertFalse(workpieces[0].metadata["hole_boundary_verified"])
+
+    def test_hole_is_verified_only_when_present_in_raw_instance_mask(self):
+        ring = detection("vanh_khuyen")
+        ring["mask"][3:7, 3:7] = 0
+        adapter = VisionAdapter(
+            detector=FakeDetector([ring]),
+            pose_estimator=FakePoseEstimator(),
+        )
+
+        workpiece = adapter.process_image(np.zeros((20, 20, 3), dtype=np.uint8))[0]
+
+        self.assertEqual(workpiece.status, "OK")
+        self.assertTrue(workpiece.metadata["hole_boundary_verified"])
+        self.assertEqual(workpiece.metadata["hole_count_in_mask"], 1)
+        self.assertEqual(len(workpiece.metadata["inner_contours_px"]), 1)
+        self.assertGreaterEqual(
+            int(workpiece.metadata["inner_contours_px"][0][:, 0, 0].min()), 0
+        )
+
+    def test_ring_dxf_hole_is_used_only_when_outer_mask_matches_sample(self):
+        mask = np.zeros((120, 120), dtype=np.uint8)
+        cv2.circle(mask, (60, 60), 52, 1, thickness=-1)
+        ring = {
+            "class_name": "vanh_khuyen",
+            "confidence": 0.9,
+            "bbox": (0, 0, 120, 120),
+            "mask": mask,
+            "roi_image": np.zeros((120, 120, 3), dtype=np.uint8),
+        }
+        adapter = VisionAdapter(
+            detector=FakeDetector([ring]), pose_estimator=CenterPoseEstimator()
+        )
+
+        workpiece = adapter.process_image(np.zeros((120, 120, 3), dtype=np.uint8))[0]
+
+        self.assertEqual(workpiece.status, "OK")
+        self.assertEqual(
+            workpiece.metadata["hole_boundary_source"],
+            "mapping/vanh_khuyen00.dxf",
+        )
+        hole = workpiece.metadata["inner_contours_px"][0].reshape(-1, 2)
+        measured_radius = np.mean(np.linalg.norm(hole - np.array([60, 60]), axis=1))
+        self.assertGreater(measured_radius, 40)
+        self.assertLess(measured_radius, 44)
 
     def test_low_confidence_and_invalid_contour_are_reported_without_pose(self):
         adapter = VisionAdapter(

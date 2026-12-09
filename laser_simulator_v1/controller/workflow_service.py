@@ -2,7 +2,7 @@ from __future__ import annotations
 from pathlib import Path
 from calibration.camera_calibration import CameraCalibration
 from calibration.homography import HomographyCalibration
-from calibration.coordinate_transform import CoordinateTransformer, CalibrationNotAvailableError
+from calibration.coordinate_transform import CoordinateTransformer
 from geometry.contour_builder import ContourBuilder
 from geometry.safe_region import SafeRegionBuilder
 from geometry.polygon_operations import GeometryProcessingError
@@ -33,7 +33,17 @@ def auto_fit_all(workpieces, assignments, designs, settings_by_id):
     config = load_app_config()
     transformer = _transformer(config)
     if not transformer.enabled:
-        raise CalibrationNotAvailableError("Calibration đang tắt. Bật calibration.enabled và cấu hình homography đã đo trước khi Auto Fit All.")
+        reason = "Chưa hiệu chuẩn: Auto Fit cần calibration.enabled và homography đã đo."
+        return {
+            "blocked": True,
+            "config": config,
+            "transformer": transformer,
+            "workpieces": {},
+            "safe_regions": {},
+            "jobs": [],
+            "fits": {},
+            "failures": {wp.instance_id: (reason,) for wp in workpieces},
+        }
     builder, safe_builder = ContourBuilder(transformer), SafeRegionBuilder.from_config(config.get("geometry", {}))
     machine_wps, safe_regions, jobs, settings = {}, {}, [], {}
     failures = {}
@@ -45,6 +55,14 @@ def auto_fit_all(workpieces, assignments, designs, settings_by_id):
         design = designs.get(design_id)
         if design is None:
             failures[wp.instance_id] = ("Design đã gán không còn tồn tại.",)
+            continue
+        if (
+            wp.class_name in {"vanh_khuyen", "mo_bia"}
+            and not wp.metadata.get("hole_boundary_verified", False)
+        ):
+            failures[wp.instance_id] = (
+                "Chưa xác minh biên lỗ; không thể tạo vùng khắc an toàn.",
+            )
             continue
         if wp.status != "OK":
             failures[wp.instance_id] = (f"Phôi không hợp lệ: {wp.status} {wp.error}".strip(),)

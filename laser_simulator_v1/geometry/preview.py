@@ -35,13 +35,16 @@ def _draw_geometry(
     )
     for polygon in _polygons(pixel_geometry):
         exterior = np.rint(np.asarray(polygon.exterior.coords)).astype(np.int32)
+        interiors = [
+            np.rint(np.asarray(ring.coords)).astype(np.int32)
+            for ring in polygon.interiors
+        ]
         if fill:
             layer = image.copy()
-            cv2.fillPoly(layer, [exterior], color)
+            cv2.fillPoly(layer, [exterior, *interiors], color)
             image[:] = cv2.addWeighted(layer, 0.22, image, 0.78, 0)
         cv2.polylines(image, [exterior], True, color, thickness, cv2.LINE_AA)
-        for interior in polygon.interiors:
-            points = np.rint(np.asarray(interior.coords)).astype(np.int32)
+        for points in interiors:
             cv2.polylines(image, [points], True, (0, 80, 255), thickness, cv2.LINE_AA)
 
 

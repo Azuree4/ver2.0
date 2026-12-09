@@ -1,0 +1,42 @@
+{
+  "anh_dau_vao": "D:\\sch\\DATN\\ver2.0\\1.jpg",
+  "phuong_an_tot_nhat": "lab_b145",
+  "diem": 4.236506109013886,
+  "kich_thuoc_anh": {
+    "width": 1580,
+    "height": 1629
+  },
+  "tam_lo_vong_px": {
+    "x": 773.7744199118454,
+    "y": 928.8702038712389
+  },
+  "tam_lo_tay_cam_px": {
+    "x": 833.2189062746638,
+    "y": 512.950153314996
+  },
+  "truc_X_goc_do_tu_phai_nguoc_chieu_kim_dong_ho": 81.86620723836575,
+  "nguon_huong_truc": "tam lo tay cam - tam lo vong",
+  "cac_lo": [
+    {
+      "tam_px": {
+        "x": 732.4475416182732,
+        "y": 1206.5307781649244
+      },
+      "dien_tich_px": 430.5
+    },
+    {
+      "tam_px": {
+        "x": 773.7744199118454,
+        "y": 928.8702038712389
+      },
+      "dien_tich_px": 196586.5
+    },
+    {
+      "tam_px": {
+        "x": 833.2189062746638,
+        "y": 512.950153314996
+      },
+      "dien_tich_px": 49625.5
+    }
+  ]
+}

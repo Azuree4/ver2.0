@@ -8,7 +8,7 @@ from simulation.simulator import SimulationResult
 class MachineWorkspace:
     def __init__(self, width_mm=300.0, height_mm=300.0, pixels=900):
         self.width_mm, self.height_mm, self.pixels = width_mm, height_mm, pixels
-    def render(self, safe_regions=(), fits=(), simulation=None):
+    def render(self, safe_regions=(), fits=(), simulation=None, *, show_safe_regions=True):
         p, w, h = self.pixels, self.width_mm, self.height_mm
         margin = 60
         canvas = np.full((p + margin * 2, p + margin * 2, 3), 247, np.uint8)
@@ -24,11 +24,21 @@ class MachineWorkspace:
             cv2.putText(canvas, f"{y:g}", (margin-32, a[1]+4), cv2.FONT_HERSHEY_SIMPLEX, .35, (80,80,80), 1)
         cv2.putText(canvas, "Machine coordinates (mm), origin bottom-left", (margin, 26), cv2.FONT_HERSHEY_SIMPLEX, .55, (30,30,30), 1)
         for safe in safe_regions:
-            if not safe.valid: continue
-            for polygon in _polys(safe.safe_region):
+            for polygon in _polys(safe.outer_contour):
                 pts = np.array([pt(c) for c in polygon.exterior.coords], np.int32)
-                layer=canvas.copy(); cv2.fillPoly(layer,[pts],(195,245,195)); canvas[:]=cv2.addWeighted(layer,.55,canvas,.45,0)
-                cv2.polylines(canvas,[pts],True,(20,160,30),2)
+                cv2.polylines(canvas,[pts],True,(40,120,200),2,cv2.LINE_AA)
+            for inner in safe.inner_contours:
+                for polygon in _polys(inner):
+                    pts=np.array([pt(c) for c in polygon.exterior.coords],np.int32)
+                    cv2.polylines(canvas,[pts],True,(0,80,220),2,cv2.LINE_AA)
+            if show_safe_regions and safe.valid:
+                for polygon in _polys(safe.safe_region):
+                    pts = np.array([pt(c) for c in polygon.exterior.coords], np.int32)
+                    rings = [pts]
+                    rings.extend(np.array([pt(c) for c in ring.coords], np.int32) for ring in polygon.interiors)
+                    layer=canvas.copy(); cv2.fillPoly(layer,rings,(195,245,195)); canvas[:]=cv2.addWeighted(layer,.35,canvas,.65,0)
+                    cv2.polylines(canvas,[pts],True,(20,160,30),2,cv2.LINE_AA)
+                    for ring in rings[1:]: cv2.polylines(canvas,[ring],True,(0,80,220),2,cv2.LINE_AA)
             for forbidden in safe.forbidden_regions:
                 for polygon in _polys(forbidden):
                     pts=np.array([pt(c) for c in polygon.exterior.coords],np.int32); cv2.fillPoly(canvas,[pts],(100,100,245)); cv2.polylines(canvas,[pts],True,(0,0,220),2)

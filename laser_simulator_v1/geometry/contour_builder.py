@@ -88,6 +88,9 @@ class ContourBuilder:
 
     @staticmethod
     def _mask_holes(workpiece: Workpiece) -> list[np.ndarray]:
+        verified = workpiece.metadata.get("inner_contours_px")
+        if verified is not None:
+            return [np.asarray(contour).copy() for contour in verified]
         mask = workpiece.mask
         bbox = workpiece.bbox_xyxy_px
         if mask is None or np.asarray(mask).ndim != 2 or np.asarray(mask).size == 0 or bbox is None:

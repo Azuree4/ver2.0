@@ -135,3 +135,19 @@ Ngày cập nhật: 2026-12-08
 - Safe margins and forbidden regions still use the project configuration values; defaults are zero margins and empty forbidden lists, so these should be set to measured project requirements before relying on fit previews.
 - Raster engraving placement/simulation is not implemented; a raster design receives an explicit unsupported-fit error while its source pixels remain intact.
 - Simulation does not generate G-code or communicate with a laser/CNC controller. Its laser ON/OFF labels describe the preview plan only.
+
+
+## Phase 9 - Workspace navigation and safe engraving regions
+
+- Camera / Detection now keeps the source photograph and renders all detected outlines in image-pixel coordinates. Design previews no longer replace the camera scene. Fit View targets the active tab, each tab retains independent zoom and pan, and resize preserves either fitted or manual navigation.
+- Added bounded cursor-centered wheel zoom, drag-to-pan, a safe-region visibility toggle, and machine-bed rendering based on configured dimensions.
+- Raw YOLO masks are checked for child contours. The `vanh_khuyen00.dxf` concentric hole is used only when its declared millimetre circles and the detected outer contour, circularity, aspect ratio, and pose center agree. The `mo_bia` mask has no hole contour and its DXF was not verified against the observed outline, so it is marked `HOLE_UNVERIFIED` and cannot be auto-fitted.
+- Safe-region previews preserve polygon interiors. Shapely collision validation checks complete transformed paths, including crossings through holes and outside the configured edge margin. Disjoint safe components remain available after Boolean subtraction.
+- Auto Fit All skips unassigned workpieces and reports calibration as a per-assigned-workpiece blocker. Calibration remains disabled; no homography or machine pose is fabricated.
+
+### Phase 9 verification and limitations
+
+- `..\.venv\Scripts\python.exe -m unittest discover -s tests -v` - 71 tests passed.
+- `..\.venv\Scripts\python.exe -m compileall -q .` - passed.
+- Real `Test_Images_Adr/all_1.jpg` inference returned WP-001 ring, WP-002 rectangle, and WP-003 mo_bia. Ring DXF alignment passed; mo_bia hole remains unverified.
+- No measured camera/homography files are present. End-to-end machine-coordinate fitting cannot be validated. Configured safety margins are currently 0.0 mm placeholders and must be set from approved measurements before relying on physical clearances.

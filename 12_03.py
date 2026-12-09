@@ -32,9 +32,9 @@ from ultralytics import YOLO
 
 
 ROOT = Path(__file__).resolve().parent
-DEFAULT_SOURCE = ROOT / "Test_Images_Adr"
+DEFAULT_SOURCE = ROOT / "Anh_test_app"
 DEFAULT_WEIGHTS = ROOT / "runs" / "segment" / "yolo11n_custom" / "weights" / "best.pt"
-DEFAULT_OUTPUT = Path(__file__).resolve().parent / "consult_12_03"
+DEFAULT_OUTPUT = Path(__file__).resolve().parent / "consult_12_03_8"
 CLASS_NAMES = {0: "hinh_chu_nhat", 1: "mo_bia", 2: "vanh_khuyen"}
 IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".bmp", ".tif", ".tiff", ".webp"}
 CONFIDENCE = 0.25
@@ -533,7 +533,7 @@ def main():
     parser.add_argument("--weights", type=Path, default=DEFAULT_WEIGHTS,
                         help="ÄÆ°á»ng dáº«n best.pt")
     parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT,
-                        help="ThÆ° má»¥c lÆ°u káº¿t quáº£ (máº·c Ä‘á»‹nh consult_12_03)")
+                        help="ThÆ° má»¥c lÆ°u káº¿t quáº£ (máº·c Ä‘á»‹nh consult_12_03_8)")
     parser.add_argument("--conf", type=float, default=CONFIDENCE,
                         help="NgÆ°á»¡ng confidence YOLO (máº·c Ä‘á»‹nh 0.25)")
     parser.add_argument("--imgsz", type=int, default=IMAGE_SIZE,

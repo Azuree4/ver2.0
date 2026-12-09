@@ -4,7 +4,7 @@ import unittest
 
 import cv2
 import numpy as np
-from shapely.geometry import Point, Polygon, box
+from shapely.geometry import LineString, Point, Polygon, box
 
 from calibration.coordinate_transform import CoordinateTransformer
 from calibration.homography import HomographyCalibration
@@ -79,6 +79,20 @@ class GeometryProcessingTests(unittest.TestCase):
         self.assertFalse(result.safe_region.contains(Point(12, 12)))
         self.assertLess(result.safe_region.area, 180.0)
 
+    def test_ring_safe_region_accepts_inside_line_and_rejects_hole_or_margin_crossing(self):
+        safe = SafeRegionBuilder(self.margin).build(
+            self.build_workpiece("vanh_khuyen", [self.hole])
+        )
+        checker = CollisionChecker()
+
+        inside = checker.check(LineString([(11.5, 12), (13.0, 12)]), safe)
+        through_hole = checker.check(LineString([(12, 20), (28, 20)]), safe)
+        too_close_to_outer_edge = checker.check(LineString([(10.5, 12), (12, 12)]), safe)
+
+        self.assertTrue(inside.valid, inside.errors)
+        self.assertFalse(through_hole.valid)
+        self.assertFalse(too_close_to_outer_edge.valid)
+
     def test_forbidden_regions_accept_yaml_coordinate_rings(self):
         builder = SafeRegionBuilder.from_config({
             "safety_margin_mm": self.margin,
@@ -107,6 +121,18 @@ class GeometryProcessingTests(unittest.TestCase):
         result = builder.build(self.build_workpiece("hinh_chu_nhat"))
         self.assertTrue(result.valid, result.errors)
         self.assertFalse(result.safe_region.contains(Point(17, 17)))
+
+    def test_safe_region_keeps_both_material_parts_after_a_cut_splits_it(self):
+        builder = SafeRegionBuilder(
+            self.margin,
+            forbidden_regions_mm={"hinh_chu_nhat": [box(19, 0, 21, 40)]},
+        )
+        result = builder.build(self.build_workpiece("hinh_chu_nhat"))
+
+        self.assertTrue(result.valid, result.errors)
+        self.assertEqual(len(result.safe_region.geoms), 2)
+        self.assertTrue(result.safe_region.contains(Point(12, 20)))
+        self.assertTrue(result.safe_region.contains(Point(28, 20)))
 
     def test_required_hole_missing_fails_closed(self):
         result = SafeRegionBuilder(self.margin).build(
@@ -151,11 +177,13 @@ class GeometryProcessingTests(unittest.TestCase):
         safe = SafeRegionBuilder(self.margin).build(
             self.build_workpiece("vanh_khuyen", [self.hole])
         )
-        source = np.zeros((100, 100, 3), dtype=np.uint8)
+        source = np.full((100, 100, 3), 80, dtype=np.uint8)
         preview = draw_safe_region_preview(source, safe, self.transformer)
         self.assertEqual(preview.shape, source.shape)
         self.assertGreater(int(cv2.countNonZero(cv2.cvtColor(preview, cv2.COLOR_BGR2GRAY))), 0)
         self.assertFalse(np.array_equal(preview, source))
+        self.assertTrue(np.array_equal(preview[20, 20], source[20, 20]))
+        self.assertFalse(np.array_equal(preview[12, 12], source[12, 12]))
 
     def test_pixel_to_mm_requires_enabled_calibration(self):
         transformer = CoordinateTransformer(enabled=False)
