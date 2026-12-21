@@ -1,0 +1,186 @@
+{
+  "raw_image_resolution_px": [
+    1920,
+    1080
+  ],
+  "crop_or_scale_in_phase3b": null,
+  "K0": [
+    [
+      1135.217487305942,
+      0.0,
+      976.3461566981972
+    ],
+    [
+      0.0,
+      1124.0211546147302,
+      539.3229725747085
+    ],
+    [
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "D0": [
+    0.0006904644154382124,
+    0.022748929069838508,
+    0.00041411288298310255,
+    0.0022763949587281305,
+    -0.034739534090483006
+  ],
+  "new_K0": [
+    [
+      1135.217487305942,
+      0.0,
+      976.3461566981972
+    ],
+    [
+      0.0,
+      1124.0211546147302,
+      539.3229725747085
+    ],
+    [
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "K1": [
+    [
+      1131.0121394702487,
+      0.0,
+      975.7473817496702
+    ],
+    [
+      0.0,
+      1129.210641566314,
+      539.2982310230677
+    ],
+    [
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "D1": [
+    0.0010914465084031256,
+    0.021278018033694324,
+    0.00039891059208468433,
+    0.002190650472339124,
+    -0.03323039679541428
+  ],
+  "new_K_for_candidate": "candidate K (no crop/resize)",
+  "homographies": {
+    "H0": [
+      [
+        0.39396664285306193,
+        -0.00016207596640255756,
+        -230.57941289849612
+      ],
+      [
+        -0.003938026784793204,
+        -0.3943063617573305,
+        365.23343188046374
+      ],
+      [
+        -4.018580711033736e-06,
+        1.1797454099845917e-05,
+        1.0
+      ]
+    ],
+    "D_H2": [
+      [
+        0.39038894165907334,
+        0.001605515825736678,
+        -251.90711662659336
+      ],
+      [
+        -0.0017167792506927924,
+        0.3923442637758393,
+        -167.52239406834093
+      ],
+      [
+        -9.56373135675189e-06,
+        2.3436410216419967e-06,
+        1.0
+      ]
+    ]
+  },
+  "homography_frames": {
+    "H0": "K0-undistorted pixel -> declared machine mm",
+    "D_H2": "K1-undistorted pixel -> local board mm"
+  },
+  "camera_poses": {
+    "H0_machine_frame": {
+      "camera_center_C_mm": [
+        151.32953299191593,
+        143.2311939861997,
+        445.4090674368892
+      ],
+      "orthogonal_C_projection_to_Z0_xy_mm": [
+        151.32953299191593,
+        143.2311939861997
+      ],
+      "optical_axis_direction_camera_to_bed": [
+        0.004639361194282523,
+        0.013196094525305138,
+        -0.9999021649226428
+      ],
+      "camera_height_abs_Cz_mm": 445.4090674368892,
+      "tilt_deg": 0.8014722083094092,
+      "optical_axis_intersection_Z0_xy_mm": [
+        153.39614872247407,
+        149.1094292401257
+      ],
+      "optical_axis_intersection_Z2_xy_mm": [
+        153.38686909221215,
+        149.0830344687406
+      ]
+    },
+    "D_H2_local_board_frame": {
+      "camera_center_C_mm": [
+        126.07113302853573,
+        43.94527905691957,
+        -446.50146968367466
+      ],
+      "orthogonal_C_projection_to_Z0_xy_mm": [
+        126.07113302853573,
+        43.94527905691957
+      ],
+      "optical_axis_direction_camera_to_bed": [
+        0.010895054882773557,
+        -0.0027040660227219317,
+        0.9999369909179509
+      ],
+      "camera_height_abs_Cz_mm": 446.50146968367466,
+      "tilt_deg": 0.6431932631774147,
+      "optical_axis_intersection_Z0_xy_mm": [
+        130.9360975829292,
+        42.73783352361786
+      ],
+      "optical_axis_intersection_Z2_xy_mm": [
+        130.95788906575606,
+        42.73242505078951
+      ],
+      "machine_registration": "unknown"
+    }
+  },
+  "point_units": "pixels before H; millimetres after H",
+  "workspace_declared_mm": {
+    "x": 299,
+    "y": 300,
+    "declared_rectangle_center_mm": [
+      149.5,
+      150.0
+    ],
+    "center_is_measured": false
+  },
+  "workpiece_top_z_mm": 2.0,
+  "image_coordinate_convention": "u right, v down; pixel centers at integer coordinates",
+  "axis_direction": "machine +X right and +Y away/up per project record; image v increases down",
+  "mask_chain": "K0-undistort -> segmentation -> CHAIN_APPROX_NONE -> raw point reprojection -> candidate K/D undistort points -> round/fillPoly/findContours for mask query",
+  "measurement_float_branch": "candidate-frame float contour points preserved; mask remains fixed for foreground/background normal query",
+  "thickness_transform": "camera ray through each Z=0 image-derived point intersected with Z=2 plane; no constant pixel shift",
+  "housing_measurement_note": "435 mm from camera housing is not camera-center C height",
+  "note": "299 mm X retained; no absolute D/H2 machine registration implied"
+}

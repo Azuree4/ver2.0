@@ -1,0 +1,5 @@
+# Pixel coordinate convention
+
+OpenCV image coordinates place pixel centers at integer `(u,v)`. The pixel cell centered at `(i,j)` spans `[i-0.5,i+0.5] x [j-0.5,j+0.5]`. `findContours` returns integer grid coordinates on the boundary of foreground pixel centers; that contour is not automatically the physical material boundary. `fillPoly` rounds/quantizes input vertices to integer coordinates. `remap` bilinear samples an intensity field at continuous coordinates. A maximum intensity gradient is an image-profile feature, an erf-fit center is a model parameter, and neither is guaranteed to coincide with the physical top-surface edge.
+
+Automated test `test_pixel_cell_edges_are_half_pixel_from_centers` evaluates a vertical edge at ten subpixel phases using 100x supersampling per pixel and area coverage. It verifies the declared pixel-cell convention to 0.02 px in the ideal edge model. This is a convention test only: it does not include lens PSF, demosaicing, material reflectance, metal sidewall, shadows, or the real camera's spectral response. It does not justify a fixed half-pixel correction.

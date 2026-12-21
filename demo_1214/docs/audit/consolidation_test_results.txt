@@ -1,0 +1,25 @@
+test_board_pitch_and_corner_mapping (demo_1214.test_phase1b2b.GeometrySyntheticTests.test_board_pitch_and_corner_mapping) ... ok
+test_synthetic_statistics_known_solution (demo_1214.test_phase1b2b.GeometrySyntheticTests.test_synthetic_statistics_known_solution) ... ok
+test_thickness_plane_identity_and_ray_intersection (demo_1214.test_phase1b2b.GeometrySyntheticTests.test_thickness_plane_identity_and_ray_intersection) ... ok
+test_transform_direction_and_se2_no_scale_reflection (demo_1214.test_phase1b2b.GeometrySyntheticTests.test_transform_direction_and_se2_no_scale_reflection) ... ok
+test_baseline_homography_preserved (demo_1214.test_phase1b2b.RealArtifactIntegrityTests.test_baseline_homography_preserved) ... ok
+test_dataset_is_25_by_5_and_all_models_evaluated (demo_1214.test_phase1b2b.RealArtifactIntegrityTests.test_dataset_is_25_by_5_and_all_models_evaluated) ... ok
+test_pixel_machine_forward_inverse_roundtrip_no_double_undistortion (demo_1214.test_phase1b2b.RealArtifactIntegrityTests.test_pixel_machine_forward_inverse_roundtrip_no_double_undistortion) ... ok
+test_real_charuco_and_validation_span (demo_1214.test_phase1b2b.RealArtifactIntegrityTests.test_real_charuco_and_validation_span) ... ok
+test_real_statistics_and_outputs_finite (demo_1214.test_phase1b2b.RealArtifactIntegrityTests.test_real_statistics_and_outputs_finite) ... ok
+test_validation_is_not_used_for_fit_and_se2_policy (demo_1214.test_phase1b2b.RealArtifactIntegrityTests.test_validation_is_not_used_for_fit_and_se2_policy) ... ok
+test_ambiguous_profile_can_remain_uncertain (demo_1214.test_phase3_boundary.BoundarySyntheticTests.test_ambiguous_profile_can_remain_uncertain) ... ok
+test_arc_resampling_float_and_nearly_uniform (demo_1214.test_phase3_boundary.BoundarySyntheticTests.test_arc_resampling_float_and_nearly_uniform) ... ok
+test_bilinear_interpolation_known_plane_and_oob (demo_1214.test_phase3_boundary.BoundarySyntheticTests.test_bilinear_interpolation_known_plane_and_oob) ... ok
+test_corner_is_low_confidence_not_smoothed_away (demo_1214.test_phase3_boundary.BoundarySyntheticTests.test_corner_is_low_confidence_not_smoothed_away) ... ok
+test_generic_concave_and_hole_masks_preserve_point_counts (demo_1214.test_phase3_boundary.BoundarySyntheticTests.test_generic_concave_and_hole_masks_preserve_point_counts) ... ok
+test_inner_hole_orientation_and_reversed_order (demo_1214.test_phase3_boundary.BoundarySyntheticTests.test_inner_hole_orientation_and_reversed_order) ... ok
+test_subpixel_edge_m2_m3a_m3b (demo_1214.test_phase3_boundary.BoundarySyntheticTests.test_subpixel_edge_m2_m3a_m3b) ... ok
+test_tangent_normal_unit_orthogonal_and_outer_orientation (demo_1214.test_phase3_boundary.BoundarySyntheticTests.test_tangent_normal_unit_orthogonal_and_outer_orientation) ... ok
+test_each_phase3_method_group_contains_all_125_images (demo_1214.test_phase3_boundary.Phase3DatasetIntegrityTests.test_each_phase3_method_group_contains_all_125_images) ... ok
+test_m0_is_exact_phase2b_geometry_isolation_copy (demo_1214.test_phase3_boundary.Phase3DatasetIntegrityTests.test_m0_is_exact_phase2b_geometry_isolation_copy) ... ok
+
+----------------------------------------------------------------------
+Ran 20 tests in 0.352s
+
+OK

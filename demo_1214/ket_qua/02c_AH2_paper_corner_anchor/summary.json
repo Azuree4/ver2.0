@@ -1,0 +1,19 @@
+{
+  "images": 125,
+  "anchor_local_board_mm": [
+    -20.68605028668325,
+    193.32891671803122
+  ],
+  "anchor_H0_machine_prediction_mm": [
+    1.0233177775469031,
+    0.1470393414915056
+  ],
+  "center_shift_candidate_vs_H0_mean_mm": 3.4094584278998137,
+  "center_shift_candidate_vs_H0_median_mm": 3.2468627828832894,
+  "center_shift_candidate_vs_H0_p95_mm": 5.15928157782745,
+  "center_shift_candidate_vs_H0_max_mm": 5.665157157271703,
+  "manual_H0_landmark_mean_residual_mm": 3.04715561519396,
+  "manual_H0_landmark_max_residual_mm": 6.157454746672709,
+  "diameter_metric_invariant": "A/H2 geometry-isolation MAE remains 0.0655406 mm because translation/reflection preserve fitted diameter",
+  "warning": "H0 manual landmarks are a consistency comparator, not independent ground truth; no machine survey validates this single-anchor extrapolation."
+}

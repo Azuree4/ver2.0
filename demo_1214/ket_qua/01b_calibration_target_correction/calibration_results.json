@@ -1,0 +1,693 @@
+{
+  "config": {
+    "board": {
+      "squares_x": 10,
+      "squares_y": 7,
+      "nominal_square_length_mm": 25.0,
+      "nominal_marker_length_mm": 18.0,
+      "dictionary": "DICT_4X4_50"
+    },
+    "measurements": {
+      "outer_width_10_squares_mm": 251.5,
+      "outer_height_7_squares_mm": 174.5,
+      "internal_8_pitch_x_mm": 201.42,
+      "internal_5_pitch_y_mm": 124.85
+    },
+    "derived": {
+      "pitch_x_mm": 25.1775,
+      "pitch_y_mm": 24.97,
+      "scale_x": 1.0070999999999999,
+      "scale_y": 0.9987999999999999
+    },
+    "assumptions": [
+      "per-axis uniform print scale is a research hypothesis, not proven",
+      "board physical axes are assumed orthogonal",
+      "no caliper uncertainty was supplied; none is assigned",
+      "nominal target remains the detector board for all modes"
+    ],
+    "calibration_source": "calib_charuco.py: default detector, same image observations, flags=0, criteria=(100,1e-9)",
+    "image_size_expected": [
+      1920,
+      1080
+    ]
+  },
+  "opencv_version": "5.0.0",
+  "calibration_source_images": 19,
+  "used_images": [
+    "WIN_20261210_14_19_18_Pro.jpg",
+    "WIN_20261210_14_19_30_Pro.jpg",
+    "WIN_20261210_14_19_38_Pro.jpg",
+    "WIN_20261210_14_19_45_Pro.jpg",
+    "WIN_20261210_14_19_51_Pro.jpg",
+    "WIN_20261210_14_20_02_Pro.jpg",
+    "WIN_20261210_14_20_09_Pro.jpg",
+    "WIN_20261210_14_20_14_Pro.jpg",
+    "WIN_20261210_14_20_19_Pro.jpg",
+    "WIN_20261210_14_20_26_Pro.jpg",
+    "WIN_20261210_14_20_40_Pro.jpg",
+    "WIN_20261210_14_21_01_Pro.jpg",
+    "WIN_20261210_14_21_12_Pro.jpg",
+    "WIN_20261210_14_21_22_Pro.jpg",
+    "WIN_20261210_14_21_39_Pro.jpg",
+    "WIN_20261210_14_26_52_Pro.jpg",
+    "WIN_20261210_14_27_00_Pro.jpg",
+    "WIN_20261210_14_27_13_Pro.jpg",
+    "WIN_20261210_14_27_20_Pro.jpg"
+  ],
+  "rejected_images": [],
+  "total_corners": 1026,
+  "stored_K0": [
+    [
+      1135.217487305942,
+      0.0,
+      976.3461566981972
+    ],
+    [
+      0.0,
+      1124.0211546147302,
+      539.3229725747085
+    ],
+    [
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "stored_D0": [
+    0.0006904644154382124,
+    0.022748929069838508,
+    0.00041411288298310255,
+    0.0022763949587281305,
+    -0.034739534090483006
+  ],
+  "stored_json_RMS_px": 0.3533324866919365,
+  "stored_calibration_reported_per_view": [
+    {
+      "file": "WIN_20261210_14_19_18_Pro.jpg",
+      "reprojection_error_px": 0.3301529761065212
+    },
+    {
+      "file": "WIN_20261210_14_19_30_Pro.jpg",
+      "reprojection_error_px": 0.34595903685211143
+    },
+    {
+      "file": "WIN_20261210_14_19_38_Pro.jpg",
+      "reprojection_error_px": 0.32772614809319506
+    },
+    {
+      "file": "WIN_20261210_14_19_45_Pro.jpg",
+      "reprojection_error_px": 0.32587200296147134
+    },
+    {
+      "file": "WIN_20261210_14_19_51_Pro.jpg",
+      "reprojection_error_px": 0.3363021826704547
+    },
+    {
+      "file": "WIN_20261210_14_20_02_Pro.jpg",
+      "reprojection_error_px": 0.3702783509570514
+    },
+    {
+      "file": "WIN_20261210_14_20_09_Pro.jpg",
+      "reprojection_error_px": 0.3085695961796186
+    },
+    {
+      "file": "WIN_20261210_14_20_14_Pro.jpg",
+      "reprojection_error_px": 0.3454663381104626
+    },
+    {
+      "file": "WIN_20261210_14_20_19_Pro.jpg",
+      "reprojection_error_px": 0.3660514419226879
+    },
+    {
+      "file": "WIN_20261210_14_20_26_Pro.jpg",
+      "reprojection_error_px": 0.34903912841166945
+    },
+    {
+      "file": "WIN_20261210_14_20_40_Pro.jpg",
+      "reprojection_error_px": 0.3016762819070541
+    },
+    {
+      "file": "WIN_20261210_14_21_01_Pro.jpg",
+      "reprojection_error_px": 0.3182784073485405
+    },
+    {
+      "file": "WIN_20261210_14_21_12_Pro.jpg",
+      "reprojection_error_px": 0.3345566133976089
+    },
+    {
+      "file": "WIN_20261210_14_21_22_Pro.jpg",
+      "reprojection_error_px": 0.35535145938410245
+    },
+    {
+      "file": "WIN_20261210_14_21_39_Pro.jpg",
+      "reprojection_error_px": 0.350470670482986
+    },
+    {
+      "file": "WIN_20261210_14_26_52_Pro.jpg",
+      "reprojection_error_px": 0.38612827457192905
+    },
+    {
+      "file": "WIN_20261210_14_27_00_Pro.jpg",
+      "reprojection_error_px": 0.34735301861482903
+    },
+    {
+      "file": "WIN_20261210_14_27_13_Pro.jpg",
+      "reprojection_error_px": 0.438936059147934
+    },
+    {
+      "file": "WIN_20261210_14_27_20_Pro.jpg",
+      "reprojection_error_px": 0.4397760537908257
+    }
+  ],
+  "nominal_reproduced": {
+    "K": [
+      [
+        1135.2171449148616,
+        0.0,
+        976.3462885530508
+      ],
+      [
+        0.0,
+        1124.020858419476,
+        539.3229310246477
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "D": [
+      0.00069033358841598,
+      0.022749074022656215,
+      0.0004141046268744358,
+      0.0022764014323704285,
+      -0.034739694223231685
+    ],
+    "global_rms_px": 0.3533343136907257,
+    "std_intrinsics": [
+      9.434889047774577,
+      9.316675232221808,
+      2.0322425445975,
+      1.851561192148052,
+      0.0026126212410487334,
+      0.009055703769126918,
+      0.000252327337025472,
+      0.0003065030259151943,
+      0.01051030710131272,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "std_extrinsics_shape": [
+      114,
+      1
+    ],
+    "training_point_error_summary": {
+      "count": 1026,
+      "rmse_px": 0.353334114450846,
+      "mean_px": 0.3170728493721513,
+      "median_px": 0.3023766726255417,
+      "p95_px": 0.612041100859642,
+      "max_px": 0.8284740447998047
+    },
+    "leave_one_image_out": [
+      {
+        "held_out": "WIN_20261210_14_19_18_Pro.jpg",
+        "success": true,
+        "train_image_count": 18,
+        "test_corner_count": 54,
+        "holdout_rms_px": 0.3332819640636444,
+        "holdout_mean_px": 0.2964283525943756,
+        "holdout_p95_px": 0.5578005909919739,
+        "holdout_max_px": 0.7336776852607727
+      },
+      {
+        "held_out": "WIN_20261210_14_19_30_Pro.jpg",
+        "success": true,
+        "train_image_count": 18,
+        "test_corner_count": 54,
+        "holdout_rms_px": 0.34800106287002563,
+        "holdout_mean_px": 0.31504377722740173,
+        "holdout_p95_px": 0.5533297657966614,
+        "holdout_max_px": 0.6852152943611145
+      },
+      {
+        "held_out": "WIN_20261210_14_19_38_Pro.jpg",
+        "success": true,
+        "train_image_count": 18,
+        "test_corner_count": 54,
+        "holdout_rms_px": 0.3317074477672577,
+        "holdout_mean_px": 0.29034268856048584,
+        "holdout_p95_px": 0.5993344783782959,
+        "holdout_max_px": 0.6875931024551392
+      },
+      {
+        "held_out": "WIN_20261210_14_19_45_Pro.jpg",
+        "success": true,
+        "train_image_count": 18,
+        "test_corner_count": 54,
+        "holdout_rms_px": 0.3343048691749573,
+        "holdout_mean_px": 0.3079746663570404,
+        "holdout_p95_px": 0.5218504667282104,
+        "holdout_max_px": 0.6643130779266357
+      },
+      {
+        "held_out": "WIN_20261210_14_19_51_Pro.jpg",
+        "success": true,
+        "train_image_count": 18,
+        "test_corner_count": 54,
+        "holdout_rms_px": 0.3390923738479614,
+        "holdout_mean_px": 0.2995547652244568,
+        "holdout_p95_px": 0.6209457516670227,
+        "holdout_max_px": 0.6527157425880432
+      },
+      {
+        "held_out": "WIN_20261210_14_20_02_Pro.jpg",
+        "success": true,
+        "train_image_count": 18,
+        "test_corner_count": 54,
+        "holdout_rms_px": 0.3722638785839081,
+        "holdout_mean_px": 0.3342789113521576,
+        "holdout_p95_px": 0.6372722387313843,
+        "holdout_max_px": 0.7832117080688477
+      },
+      {
+        "held_out": "WIN_20261210_14_20_09_Pro.jpg",
+        "success": true,
+        "train_image_count": 18,
+        "test_corner_count": 54,
+        "holdout_rms_px": 0.3091558516025543,
+        "holdout_mean_px": 0.28413015604019165,
+        "holdout_p95_px": 0.4842088222503662,
+        "holdout_max_px": 0.5510468482971191
+      },
+      {
+        "held_out": "WIN_20261210_14_20_14_Pro.jpg",
+        "success": true,
+        "train_image_count": 18,
+        "test_corner_count": 54,
+        "holdout_rms_px": 0.34657415747642517,
+        "holdout_mean_px": 0.3031293451786041,
+        "holdout_p95_px": 0.6445416212081909,
+        "holdout_max_px": 0.6739195585250854
+      },
+      {
+        "held_out": "WIN_20261210_14_20_19_Pro.jpg",
+        "success": true,
+        "train_image_count": 18,
+        "test_corner_count": 54,
+        "holdout_rms_px": 0.36902400851249695,
+        "holdout_mean_px": 0.3387565314769745,
+        "holdout_p95_px": 0.5653829574584961,
+        "holdout_max_px": 0.7872744202613831
+      },
+      {
+        "held_out": "WIN_20261210_14_20_26_Pro.jpg",
+        "success": true,
+        "train_image_count": 18,
+        "test_corner_count": 54,
+        "holdout_rms_px": 0.35054507851600647,
+        "holdout_mean_px": 0.323881596326828,
+        "holdout_p95_px": 0.5514859557151794,
+        "holdout_max_px": 0.7051729559898376
+      },
+      {
+        "held_out": "WIN_20261210_14_20_40_Pro.jpg",
+        "success": true,
+        "train_image_count": 18,
+        "test_corner_count": 54,
+        "holdout_rms_px": 0.3028395473957062,
+        "holdout_mean_px": 0.27163165807724,
+        "holdout_p95_px": 0.48247697949409485,
+        "holdout_max_px": 0.6103001832962036
+      },
+      {
+        "held_out": "WIN_20261210_14_21_01_Pro.jpg",
+        "success": true,
+        "train_image_count": 18,
+        "test_corner_count": 54,
+        "holdout_rms_px": 0.3262243866920471,
+        "holdout_mean_px": 0.28754371404647827,
+        "holdout_p95_px": 0.5586330890655518,
+        "holdout_max_px": 0.6986719369888306
+      },
+      {
+        "held_out": "WIN_20261210_14_21_12_Pro.jpg",
+        "success": true,
+        "train_image_count": 18,
+        "test_corner_count": 54,
+        "holdout_rms_px": 0.37717458605766296,
+        "holdout_mean_px": 0.3395267724990845,
+        "holdout_p95_px": 0.6609591841697693,
+        "holdout_max_px": 0.7455751299858093
+      },
+      {
+        "held_out": "WIN_20261210_14_21_22_Pro.jpg",
+        "success": true,
+        "train_image_count": 18,
+        "test_corner_count": 54,
+        "holdout_rms_px": 0.3832378685474396,
+        "holdout_mean_px": 0.3445788025856018,
+        "holdout_p95_px": 0.6465647220611572,
+        "holdout_max_px": 0.7862147688865662
+      },
+      {
+        "held_out": "WIN_20261210_14_21_39_Pro.jpg",
+        "success": true,
+        "train_image_count": 18,
+        "test_corner_count": 54,
+        "holdout_rms_px": 0.3540496230125427,
+        "holdout_mean_px": 0.3213813900947571,
+        "holdout_p95_px": 0.5993859171867371,
+        "holdout_max_px": 0.6412383317947388
+      },
+      {
+        "held_out": "WIN_20261210_14_26_52_Pro.jpg",
+        "success": true,
+        "train_image_count": 18,
+        "test_corner_count": 54,
+        "holdout_rms_px": 0.40166160464286804,
+        "holdout_mean_px": 0.3592813313007355,
+        "holdout_p95_px": 0.659666895866394,
+        "holdout_max_px": 0.784512460231781
+      },
+      {
+        "held_out": "WIN_20261210_14_27_00_Pro.jpg",
+        "success": true,
+        "train_image_count": 18,
+        "test_corner_count": 54,
+        "holdout_rms_px": 0.36298221349716187,
+        "holdout_mean_px": 0.336097776889801,
+        "holdout_p95_px": 0.584358811378479,
+        "holdout_max_px": 0.7671155333518982
+      },
+      {
+        "held_out": "WIN_20261210_14_27_13_Pro.jpg",
+        "success": true,
+        "train_image_count": 18,
+        "test_corner_count": 54,
+        "holdout_rms_px": 0.4631935656070709,
+        "holdout_mean_px": 0.4122459292411804,
+        "holdout_p95_px": 0.7769370675086975,
+        "holdout_max_px": 0.8553116917610168
+      },
+      {
+        "held_out": "WIN_20261210_14_27_20_Pro.jpg",
+        "success": true,
+        "train_image_count": 18,
+        "test_corner_count": 54,
+        "holdout_rms_px": 0.4694351255893707,
+        "holdout_mean_px": 0.42478737235069275,
+        "holdout_p95_px": 0.7961550354957581,
+        "holdout_max_px": 0.8143638372421265
+      }
+    ]
+  },
+  "measured_geometry": {
+    "K": [
+      [
+        1131.0121394702487,
+        0.0,
+        975.7473817496702
+      ],
+      [
+        0.0,
+        1129.210641566314,
+        539.2982310230677
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "D": [
+      0.0010914465084031256,
+      0.021278018033694324,
+      0.00039891059208468433,
+      0.002190650472339124,
+      -0.03323039679541428
+    ],
+    "global_rms_px": 0.35341008128856943,
+    "std_intrinsics": [
+      9.41333216431053,
+      9.373581947613767,
+      2.026992607110045,
+      1.8599355820203896,
+      0.00260419852935274,
+      0.008987655506877482,
+      0.0002513927901989893,
+      0.0003066756158925229,
+      0.010379066860360544,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "std_extrinsics_shape": [
+      114,
+      1
+    ],
+    "training_point_error_summary": {
+      "count": 1026,
+      "rmse_px": 0.3534104931770347,
+      "mean_px": 0.3173745380002882,
+      "median_px": 0.3021344393491745,
+      "p95_px": 0.6033944189548492,
+      "max_px": 0.8399893641471863
+    },
+    "leave_one_image_out": [
+      {
+        "held_out": "WIN_20261210_14_19_18_Pro.jpg",
+        "success": true,
+        "train_image_count": 18,
+        "test_corner_count": 54,
+        "holdout_rms_px": 0.33055365085601807,
+        "holdout_mean_px": 0.29498812556266785,
+        "holdout_p95_px": 0.5618442296981812,
+        "holdout_max_px": 0.7294362783432007
+      },
+      {
+        "held_out": "WIN_20261210_14_19_30_Pro.jpg",
+        "success": true,
+        "train_image_count": 18,
+        "test_corner_count": 54,
+        "holdout_rms_px": 0.3489738702774048,
+        "holdout_mean_px": 0.31603488326072693,
+        "holdout_p95_px": 0.5524246692657471,
+        "holdout_max_px": 0.6867439150810242
+      },
+      {
+        "held_out": "WIN_20261210_14_19_38_Pro.jpg",
+        "success": true,
+        "train_image_count": 18,
+        "test_corner_count": 54,
+        "holdout_rms_px": 0.3320907950401306,
+        "holdout_mean_px": 0.2903847396373749,
+        "holdout_p95_px": 0.5981262922286987,
+        "holdout_max_px": 0.6814225316047668
+      },
+      {
+        "held_out": "WIN_20261210_14_19_45_Pro.jpg",
+        "success": true,
+        "train_image_count": 18,
+        "test_corner_count": 54,
+        "holdout_rms_px": 0.3354998826980591,
+        "holdout_mean_px": 0.30881285667419434,
+        "holdout_p95_px": 0.5270652770996094,
+        "holdout_max_px": 0.6673682332038879
+      },
+      {
+        "held_out": "WIN_20261210_14_19_51_Pro.jpg",
+        "success": true,
+        "train_image_count": 18,
+        "test_corner_count": 54,
+        "holdout_rms_px": 0.3444117307662964,
+        "holdout_mean_px": 0.30492809414863586,
+        "holdout_p95_px": 0.6190022826194763,
+        "holdout_max_px": 0.6700439453125
+      },
+      {
+        "held_out": "WIN_20261210_14_20_02_Pro.jpg",
+        "success": true,
+        "train_image_count": 18,
+        "test_corner_count": 54,
+        "holdout_rms_px": 0.36512744426727295,
+        "holdout_mean_px": 0.3270762860774994,
+        "holdout_p95_px": 0.6336166858673096,
+        "holdout_max_px": 0.7622265815734863
+      },
+      {
+        "held_out": "WIN_20261210_14_20_09_Pro.jpg",
+        "success": true,
+        "train_image_count": 18,
+        "test_corner_count": 54,
+        "holdout_rms_px": 0.32585081458091736,
+        "holdout_mean_px": 0.29952341318130493,
+        "holdout_p95_px": 0.5199880599975586,
+        "holdout_max_px": 0.5757718086242676
+      },
+      {
+        "held_out": "WIN_20261210_14_20_14_Pro.jpg",
+        "success": true,
+        "train_image_count": 18,
+        "test_corner_count": 54,
+        "holdout_rms_px": 0.339376837015152,
+        "holdout_mean_px": 0.296366423368454,
+        "holdout_p95_px": 0.6316544413566589,
+        "holdout_max_px": 0.6622759699821472
+      },
+      {
+        "held_out": "WIN_20261210_14_20_19_Pro.jpg",
+        "success": true,
+        "train_image_count": 18,
+        "test_corner_count": 54,
+        "holdout_rms_px": 0.37015417218208313,
+        "holdout_mean_px": 0.3392820358276367,
+        "holdout_p95_px": 0.5639158487319946,
+        "holdout_max_px": 0.7978999018669128
+      },
+      {
+        "held_out": "WIN_20261210_14_20_26_Pro.jpg",
+        "success": true,
+        "train_image_count": 18,
+        "test_corner_count": 54,
+        "holdout_rms_px": 0.3436262309551239,
+        "holdout_mean_px": 0.31946226954460144,
+        "holdout_p95_px": 0.543356716632843,
+        "holdout_max_px": 0.62973952293396
+      },
+      {
+        "held_out": "WIN_20261210_14_20_40_Pro.jpg",
+        "success": true,
+        "train_image_count": 18,
+        "test_corner_count": 54,
+        "holdout_rms_px": 0.298868328332901,
+        "holdout_mean_px": 0.26942193508148193,
+        "holdout_p95_px": 0.47104617953300476,
+        "holdout_max_px": 0.6010664105415344
+      },
+      {
+        "held_out": "WIN_20261210_14_21_01_Pro.jpg",
+        "success": true,
+        "train_image_count": 18,
+        "test_corner_count": 54,
+        "holdout_rms_px": 0.3288279175758362,
+        "holdout_mean_px": 0.2893696129322052,
+        "holdout_p95_px": 0.5628443956375122,
+        "holdout_max_px": 0.7077916860580444
+      },
+      {
+        "held_out": "WIN_20261210_14_21_12_Pro.jpg",
+        "success": true,
+        "train_image_count": 18,
+        "test_corner_count": 54,
+        "holdout_rms_px": 0.36938193440437317,
+        "holdout_mean_px": 0.33289721608161926,
+        "holdout_p95_px": 0.6427332758903503,
+        "holdout_max_px": 0.7324579954147339
+      },
+      {
+        "held_out": "WIN_20261210_14_21_22_Pro.jpg",
+        "success": true,
+        "train_image_count": 18,
+        "test_corner_count": 54,
+        "holdout_rms_px": 0.4002005159854889,
+        "holdout_mean_px": 0.3612050414085388,
+        "holdout_p95_px": 0.6782085299491882,
+        "holdout_max_px": 0.8213748335838318
+      },
+      {
+        "held_out": "WIN_20261210_14_21_39_Pro.jpg",
+        "success": true,
+        "train_image_count": 18,
+        "test_corner_count": 54,
+        "holdout_rms_px": 0.3514149785041809,
+        "holdout_mean_px": 0.31989166140556335,
+        "holdout_p95_px": 0.5950954556465149,
+        "holdout_max_px": 0.6278731822967529
+      },
+      {
+        "held_out": "WIN_20261210_14_26_52_Pro.jpg",
+        "success": true,
+        "train_image_count": 18,
+        "test_corner_count": 54,
+        "holdout_rms_px": 0.3913695514202118,
+        "holdout_mean_px": 0.3510343134403229,
+        "holdout_p95_px": 0.6483551263809204,
+        "holdout_max_px": 0.7462175488471985
+      },
+      {
+        "held_out": "WIN_20261210_14_27_00_Pro.jpg",
+        "success": true,
+        "train_image_count": 18,
+        "test_corner_count": 54,
+        "holdout_rms_px": 0.36463651061058044,
+        "holdout_mean_px": 0.3369286358356476,
+        "holdout_p95_px": 0.584437370300293,
+        "holdout_max_px": 0.7705335021018982
+      },
+      {
+        "held_out": "WIN_20261210_14_27_13_Pro.jpg",
+        "success": true,
+        "train_image_count": 18,
+        "test_corner_count": 54,
+        "holdout_rms_px": 0.46137309074401855,
+        "holdout_mean_px": 0.4114075005054474,
+        "holdout_p95_px": 0.7653347849845886,
+        "holdout_max_px": 0.8471072912216187
+      },
+      {
+        "held_out": "WIN_20261210_14_27_20_Pro.jpg",
+        "success": true,
+        "train_image_count": 18,
+        "test_corner_count": 54,
+        "holdout_rms_px": 0.4721187949180603,
+        "holdout_mean_px": 0.42670994997024536,
+        "holdout_p95_px": 0.7917131185531616,
+        "holdout_max_px": 0.8216493725776672
+      }
+    ]
+  },
+  "K1_minus_K0_reproduced": [
+    [
+      -4.20500544461288,
+      0.0,
+      -0.5989068033806006
+    ],
+    [
+      0.0,
+      5.189783146837954,
+      -0.024700001579958553
+    ],
+    [
+      0.0,
+      0.0,
+      0.0
+    ]
+  ],
+  "D1_minus_D0_reproduced": [
+    0.0004011129199871456,
+    -0.0014710559889618904,
+    -1.5194034789751487e-05,
+    -8.575096003130434e-05,
+    0.0015092974278174062
+  ],
+  "fit_flags": 0,
+  "criteria_max_iterations": 100,
+  "criteria_epsilon": 1e-09,
+  "object_point_unit": "mm",
+  "images_not_resized_or_cropped": true
+}

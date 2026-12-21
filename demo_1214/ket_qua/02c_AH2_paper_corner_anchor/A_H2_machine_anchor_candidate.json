@@ -1,0 +1,69 @@
+{
+  "candidate_id": "A_H2_anchor_paper_lower_left_to_machine_O",
+  "parent_homography": "../02b_geometry_validation/homographies/A_H2.json",
+  "input_pixel_frame": "undistorted_K_pixel",
+  "output_frame": "machine_xy_mm_assumed_board_axes_parallel",
+  "anchor_description": "lower-left corner of the white paper sheet in charuco_z0/charuco_z0.jpg; visually selected, approximate",
+  "anchor_image_raw_px": [
+    589.0,
+    920.0
+  ],
+  "anchor_image_undistorted_K_px": [
+    588.2745031725024,
+    920.0168666646632
+  ],
+  "anchor_A_H2_local_board_mm": [
+    -20.68605028668325,
+    193.32891671803122
+  ],
+  "anchor_machine_mm": [
+    0.0,
+    0.0
+  ],
+  "board_to_machine_transform_local_mm_to_machine_mm": [
+    [
+      1.0,
+      0.0,
+      20.68605028668325
+    ],
+    [
+      0.0,
+      -1.0,
+      193.32891671803122
+    ],
+    [
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "H_undistorted_pixel_to_machine_mm_candidate": [
+    [
+      0.3875969914615064,
+      0.0016958062359411388,
+      -229.57359792283526
+    ],
+    [
+      -0.00011713515810171305,
+      -0.3924699170598439,
+      361.14785098047423
+    ],
+    [
+      -9.389033282225443e-06,
+      2.6462040143424217e-06,
+      1.0
+    ]
+  ],
+  "assumptions": [
+    "board +x parallel to machine +X",
+    "board +y is image-down and maps to machine -Y",
+    "only translation and y reflection; no rotation/scale correction",
+    "the visible paper corner is exactly machine O"
+  ],
+  "limits": [
+    "single-point anchor cannot verify board rotation or scale",
+    "anchor lies outside ChArUco inner-corner support, so A/H2 is extrapolated there",
+    "paper corner location is an approximate pixel annotation, not a survey",
+    "this is not a replacement for H0 or a verified machine registration"
+  ]
+}

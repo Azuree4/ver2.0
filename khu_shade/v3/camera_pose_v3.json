@@ -1,0 +1,10 @@
+{
+  "camera_center_C_xyz_mm": [
+    148.18077257753697,
+    142.85798185696535,
+    445.0
+  ],
+  "source": "camera XY from solvePnP using the same 54 ChArUco correspondences; camera Z fixed to the user-measured 445 mm table distance",
+  "camera_height_source": "user measurement",
+  "reprojection_rmse_px": 0.7518863553445808
+}

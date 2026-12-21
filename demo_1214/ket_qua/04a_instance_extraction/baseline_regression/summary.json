@@ -1,0 +1,14 @@
+{
+  "images_processed": 125,
+  "exact_mask_match_images": 125,
+  "total_changed_mask_pixels": 0,
+  "candidate_count_total": 167,
+  "component_count_distribution": {
+    "1": 86,
+    "2": 36,
+    "3": 3
+  },
+  "dataset_inventory_images": 171,
+  "additional_capture_images": 45,
+  "additional_unreadable_images": 0
+}

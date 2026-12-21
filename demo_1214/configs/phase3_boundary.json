@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "frozen_inputs": {
+    "baseline_config": "best_vision_config.json",
+    "homography_models": ["H0", "A_H2", "D_H1", "D_H2"],
+    "phase2_split_manifest": "ket_qua/02b_workpiece_evaluation/measurements_by_image.csv",
+    "reference_diameter_mm_for_evaluation_only": 41.9125,
+    "workpiece_thickness_mm_frozen": 2.0,
+    "undistortion_new_K": "K",
+    "no_production_switch": true
+  },
+  "boundary": {
+    "resample_step_px": 1.5,
+    "tangent_window_px": 5.0,
+    "search_px": 5.0,
+    "search_values_px": [3.0, 5.0, 7.0],
+    "sample_step_px": 0.25,
+    "sigma_values_px": [0.5, 0.8, 1.0, 1.2],
+    "minimum_gradient": 1.0,
+    "ambiguity_ratio": 0.82,
+    "ambiguity_separation_px": 0.75,
+    "erf_fit_half_width_px": 2.0,
+    "erf_min_r2": 0.55,
+    "max_edge_candidates": 4,
+    "m4_prior_scale_px": 1.25,
+    "min_frame_confidence": 0.25,
+    "m5_min_confidence": 0.30,
+    "m5_mad_scale": 4.5,
+    "minimum_valid_ratio": 0.35,
+    "minimum_angular_coverage_deg": 240.0,
+    "ransac_tolerance_mm": 0.75,
+    "ransac_iterations": 160
+  },
+  "selection_policy": {
+    "development_only": true,
+    "holdout_unseen_positions_used_for_tuning": false,
+    "reference_diameter_used_by_refinement": false,
+    "uncertain_profiles_may_remain_unmodified": true
+  },
+  "random_seed": 20261214
+}

@@ -1,0 +1,26 @@
+{
+  "coordinate_system": "local ChArUco plane; origin is board inner corner ID 0; x right, y up; mm",
+  "source_image": "charuco_z0/charuco_z0.jpg",
+  "camera_matrix_file": "camera_calibration_KD_reference.json",
+  "input_coordinate_system": "undistorted pixels using new_K=K",
+  "candidate": "H1: least-squares homography fit to all detected Charuco corners",
+  "H_undistorted_pixel_to_local_board_mm": [
+    [
+      0.38744784010546246,
+      0.0012760725560886563,
+      -249.81359925962718
+    ],
+    [
+      0.0016068609739264771,
+      -0.3922638575220339,
+      167.5462101780096
+    ],
+    [
+      -8.427210578903121e-06,
+      -4.4068383140325134e-07,
+      1.0
+    ]
+  ],
+  "fit_corner_count": 54,
+  "fit_rms_mm": 0.15001690645157678
+}

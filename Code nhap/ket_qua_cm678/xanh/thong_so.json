@@ -1,0 +1,39 @@
+{
+  "anh": "D:\\sch\\DATN\\ver2.0\\Anh_test_app\\xanh.jpg",
+  "phuong_an_tot_nhat": "hsv_s35_v170",
+  "diem": 3.782936507936508,
+  "che_do_truc": "d2",
+  "huong_truc": "lo d2",
+  "tam_lo_vong_px": {
+    "x": 323.456864654333,
+    "y": 401.6594828518879
+  },
+  "tam_dich_px": {
+    "x": 330.0,
+    "y": 348.0
+  },
+  "goc_X_do_tu_phai_nguoc_chieu_kim_dong_ho": 83.04778325261967,
+  "cac_lo": [
+    {
+      "tam_px": {
+        "x": 313.2045710606792,
+        "y": 482.44672460968934
+      },
+      "dien_tich_px": 2071.0
+    },
+    {
+      "tam_px": {
+        "x": 323.456864654333,
+        "y": 401.6594828518879
+      },
+      "dien_tich_px": 7702.5
+    },
+    {
+      "tam_px": {
+        "x": 330.0,
+        "y": 348.0
+      },
+      "dien_tich_px": 24.0
+    }
+  ]
+}

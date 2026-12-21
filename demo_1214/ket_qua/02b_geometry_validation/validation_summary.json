@@ -1,0 +1,142 @@
+{
+  "primary_file": "charuco_z0.jpg",
+  "validation_file": "WIN_20261214_15_31_44_Pro.jpg",
+  "primary_resolution": [
+    1920,
+    1080
+  ],
+  "validation_resolution": [
+    1920,
+    1080
+  ],
+  "primary_detected_markers": 35,
+  "primary_detected_corners": 54,
+  "validation_detected_markers": 35,
+  "validation_detected_corners": 54,
+  "validation_corner_bbox_raw_px": [
+    711.552490234375,
+    267.8641662597656,
+    1222.4434814453125,
+    585.6941528320312
+  ],
+  "models": [
+    {
+      "model": "A",
+      "candidate": "H1",
+      "calibration": "K0_stored",
+      "board_geometry": "nominal",
+      "validation_corners": 54,
+      "rigid_rotation_deg": 0.0802227334282942,
+      "rigid_translation_x_mm": -0.7231020585379042,
+      "rigid_translation_y_mm": 89.2870037394321,
+      "rigid_shape_rmse_mm": 0.6183839804849843,
+      "rigid_shape_mae_mm": 0.5188693797287697,
+      "rigid_shape_p95_mm": 1.1056143845865287,
+      "orthogonality_mean_abs_deg": 0.22573585510253907
+    },
+    {
+      "model": "A",
+      "candidate": "H2",
+      "calibration": "K0_stored",
+      "board_geometry": "nominal",
+      "validation_corners": 54,
+      "rigid_rotation_deg": 0.0737075551186763,
+      "rigid_translation_x_mm": -0.7244767753973633,
+      "rigid_translation_y_mm": 89.34271684560166,
+      "rigid_shape_rmse_mm": 0.5647658649166273,
+      "rigid_shape_mae_mm": 0.46981717174197185,
+      "rigid_shape_p95_mm": 1.0168574128185461,
+      "orthogonality_mean_abs_deg": 0.2267240524291992
+    },
+    {
+      "model": "B",
+      "candidate": "H1",
+      "calibration": "K0_stored",
+      "board_geometry": "measured",
+      "validation_corners": 54,
+      "rigid_rotation_deg": 0.07954315803602535,
+      "rigid_translation_x_mm": -1.6220764302584456,
+      "rigid_translation_y_mm": 89.2845335392859,
+      "rigid_shape_rmse_mm": 0.2393197843178418,
+      "rigid_shape_mae_mm": 0.20841647259376023,
+      "rigid_shape_p95_mm": 0.4288491442916686,
+      "orthogonality_mean_abs_deg": 0.22606391906738282
+    },
+    {
+      "model": "B",
+      "candidate": "H2",
+      "calibration": "K0_stored",
+      "board_geometry": "measured",
+      "validation_corners": 54,
+      "rigid_rotation_deg": 0.7498960602317258,
+      "rigid_translation_x_mm": -1.571743838843787,
+      "rigid_translation_y_mm": 92.56980140584817,
+      "rigid_shape_rmse_mm": 2.3710417662377057,
+      "rigid_shape_mae_mm": 2.0510249259315607,
+      "rigid_shape_p95_mm": 4.443550457933276,
+      "orthogonality_mean_abs_deg": 1.231236457824707
+    },
+    {
+      "model": "C",
+      "candidate": "H1",
+      "calibration": "K1_measured",
+      "board_geometry": "nominal",
+      "validation_corners": 54,
+      "rigid_rotation_deg": 0.08142679913144284,
+      "rigid_translation_x_mm": -0.7250740204626851,
+      "rigid_translation_y_mm": 89.28875204526118,
+      "rigid_shape_rmse_mm": 0.6191068800351728,
+      "rigid_shape_mae_mm": 0.5194765961110296,
+      "rigid_shape_p95_mm": 1.1060826689045262,
+      "orthogonality_mean_abs_deg": 0.22630691528320312
+    },
+    {
+      "model": "C",
+      "candidate": "H2",
+      "calibration": "K1_measured",
+      "board_geometry": "nominal",
+      "validation_corners": 54,
+      "rigid_rotation_deg": 0.0660989603869804,
+      "rigid_translation_x_mm": -0.7073597653040338,
+      "rigid_translation_y_mm": 88.19478066407045,
+      "rigid_shape_rmse_mm": 1.8056124563099967,
+      "rigid_shape_mae_mm": 1.6490753795894557,
+      "rigid_shape_p95_mm": 3.0441187187487855,
+      "orthogonality_mean_abs_deg": 0.48639564514160155
+    },
+    {
+      "model": "D",
+      "candidate": "H1",
+      "calibration": "K1_measured",
+      "board_geometry": "measured",
+      "validation_corners": 54,
+      "rigid_rotation_deg": 0.08074807432959595,
+      "rigid_translation_x_mm": -1.624058932417043,
+      "rigid_translation_y_mm": 89.28630142001896,
+      "rigid_shape_rmse_mm": 0.24037803304402322,
+      "rigid_shape_mae_mm": 0.2093466624628247,
+      "rigid_shape_p95_mm": 0.4320570605000553,
+      "orthogonality_mean_abs_deg": 0.2266399383544922
+    },
+    {
+      "model": "D",
+      "candidate": "H2",
+      "calibration": "K1_measured",
+      "board_geometry": "measured",
+      "validation_corners": 54,
+      "rigid_rotation_deg": 0.07143595696809527,
+      "rigid_translation_x_mm": -1.6254260764934543,
+      "rigid_translation_y_mm": 89.3299704198878,
+      "rigid_shape_rmse_mm": 0.18684366694615112,
+      "rigid_shape_mae_mm": 0.1604897775241696,
+      "rigid_shape_p95_mm": 0.33123134877152155,
+      "orthogonality_mean_abs_deg": 0.22913990020751954
+    }
+  ],
+  "rigid_alignment_is_SE2_only": true,
+  "validation_used_for_fit": false,
+  "H0_machine_dimensions_unchanged": [
+    299,
+    300
+  ]
+}

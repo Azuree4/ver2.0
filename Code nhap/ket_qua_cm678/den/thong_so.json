@@ -1,0 +1,39 @@
+{
+  "anh": "D:\\sch\\DATN\\ver2.0\\Anh_test_app\\den.jpg",
+  "phuong_an_tot_nhat": "lab_L210",
+  "diem": 3.7731542835659573,
+  "che_do_truc": "handle",
+  "huong_truc": "lo tay cam",
+  "tam_lo_vong_px": {
+    "x": 287.03030115893694,
+    "y": 445.4098890467074
+  },
+  "tam_dich_px": {
+    "x": 290.62288533834584,
+    "y": 528.8481359649122
+  },
+  "goc_X_do_tu_phai_nguoc_chieu_kim_dong_ho": -87.53454969962067,
+  "cac_lo": [
+    {
+      "tam_px": {
+        "x": 290.62288533834584,
+        "y": 528.8481359649122
+      },
+      "dien_tich_px": 2128.0
+    },
+    {
+      "tam_px": {
+        "x": 287.03030115893694,
+        "y": 445.4098890467074
+      },
+      "dien_tich_px": 8096.5
+    },
+    {
+      "tam_px": {
+        "x": 284.5,
+        "y": 389.0
+      },
+      "dien_tich_px": 30.0
+    }
+  ]
+}

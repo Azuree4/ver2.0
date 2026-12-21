@@ -1,0 +1,22 @@
+{
+  "config_id": "phase4a_m0_instances_v1",
+  "segmentation": {
+    "method": "M0_HSV_background",
+    "weights": [0.0, 0.7, 0.3],
+    "blur": 3,
+    "morphology": 3,
+    "morphology_candidate_for_topology_audit": 0,
+    "threshold": "otsu_in_workspace_roi"
+  },
+  "instances": {
+    "foreground_connectivity": 8,
+    "background_connectivity": 4,
+    "min_component_area_px": 1,
+    "possible_noise_below_px": 16,
+    "noise_policy": "retain_all_components_and_flag_possible_noise",
+    "contour_retrieval": "RETR_TREE",
+    "geometry_model": "H0",
+    "coordinate_frame": "machine_H0_nominal",
+    "workpiece_thickness_mm": 2.0
+  }
+}

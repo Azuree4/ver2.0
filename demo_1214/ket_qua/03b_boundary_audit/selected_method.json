@@ -1,0 +1,9 @@
+{
+  "phase4_measurement_comparator": "M0",
+  "selected_research_refinement": null,
+  "production_method_changed": false,
+  "reason": "M4R fixes the confirmed prior/sample correspondence defect but has worse D/H2 diameter MAE than M0F; M5R is also worse and has reduced coverage. Diameter agreement is evaluation only, not proof of physical top-surface boundary truth.",
+  "geometry": "D/H2 for controlled research comparison; not machine-origin registered",
+  "holdout_used_for_tuning": false,
+  "reference_diameter_used_for_localization": false
+}

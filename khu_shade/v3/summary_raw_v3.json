@@ -1,0 +1,26 @@
+{
+  "input_raw_files": 126,
+  "modes": {
+    "chua_bu": {
+      "rows": 125,
+      "unique_images_with_parts": 125,
+      "types": {
+        "tron_dac": 125
+      },
+      "mean_outer_diameter_mm": 41.7765576,
+      "mean_center_x_mm": 148.5921392,
+      "mean_center_y_mm": 162.0032048
+    },
+    "bu_thi_sai": {
+      "rows": 125,
+      "unique_images_with_parts": 125,
+      "types": {
+        "tron_dac": 125
+      },
+      "mean_outer_diameter_mm": 41.588796,
+      "mean_center_x_mm": 148.5902872,
+      "mean_center_y_mm": 161.9171624
+    }
+  },
+  "matched_rows": 125
+}

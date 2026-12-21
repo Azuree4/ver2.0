@@ -4,3 +4,9 @@ __pycache__/
 outputs/
 *.mp4
 *.avi
+*.zip
+
+*.png
+*.jpg
+*.jpeg
+*.bmp

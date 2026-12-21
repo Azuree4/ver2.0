@@ -1,0 +1,37 @@
+{
+  "anh_dau_vao": "D:\\sch\\DATN\\ver2.0\\2.jpg",
+  "phuong_an_tot_nhat_theo_diem_hinh_hoc": "lab_b_otsu",
+  "diem": 4.152350524874486,
+  "nguong_otsu": null,
+  "kich_thuoc_anh": {
+    "width": 1186,
+    "height": 1186
+  },
+  "tam_lo_vong_px": {
+    "x": 493.78412757316175,
+    "y": 845.0382740101637
+  },
+  "tam_lo_tay_cam_px": {
+    "x": 602.2190857567998,
+    "y": 985.6128580494102
+  },
+  "truc_X_goc_do_tu_phai_nguoc_chieu_kim_dong_ho": -52.354498296386296,
+  "nguon_huong_truc": "tam lo tay cam - tam lo vong",
+  "cac_lo": [
+    {
+      "tam_px": {
+        "x": 602.2190857567998,
+        "y": 985.6128580494102
+      },
+      "dien_tich_px": 7616.5
+    },
+    {
+      "tam_px": {
+        "x": 493.78412757316175,
+        "y": 845.0382740101637
+      },
+      "dien_tich_px": 32337.0
+    }
+  ],
+  "ghi_chu_histogram": "Mat tren uoc tinh bang phan trong cua mask; dai canh uoc tinh bang bien cua mask, khong phai phan loai mat vat ly chinh xac."
+}

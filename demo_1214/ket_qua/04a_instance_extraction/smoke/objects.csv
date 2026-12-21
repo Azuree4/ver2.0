@@ -1,0 +1,3 @@
+﻿image,object_id,quality_status,quality_flags,bbox_px,material_area_px,hole_count,euler_characteristic,coordinate_frame
+CIR_P01_R1.jpg,CIR_P01_R1:obj001,POSSIBLE_NOISE,POSSIBLE_NOISE,"[923, 154, 4, 3]",8.0,0,1,machine_H0_nominal
+CIR_P01_R1.jpg,CIR_P01_R1:obj002,VALID_CANDIDATE,,"[641, 781, 108, 109]",9196.0,0,1,machine_H0_nominal

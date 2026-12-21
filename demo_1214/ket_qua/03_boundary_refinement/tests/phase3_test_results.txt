@@ -1,0 +1,15 @@
+test_ambiguous_profile_can_remain_uncertain (demo_1214.test_phase3_boundary.BoundarySyntheticTests.test_ambiguous_profile_can_remain_uncertain) ... ok
+test_arc_resampling_float_and_nearly_uniform (demo_1214.test_phase3_boundary.BoundarySyntheticTests.test_arc_resampling_float_and_nearly_uniform) ... ok
+test_bilinear_interpolation_known_plane_and_oob (demo_1214.test_phase3_boundary.BoundarySyntheticTests.test_bilinear_interpolation_known_plane_and_oob) ... ok
+test_corner_is_low_confidence_not_smoothed_away (demo_1214.test_phase3_boundary.BoundarySyntheticTests.test_corner_is_low_confidence_not_smoothed_away) ... ok
+test_generic_concave_and_hole_masks_preserve_point_counts (demo_1214.test_phase3_boundary.BoundarySyntheticTests.test_generic_concave_and_hole_masks_preserve_point_counts) ... ok
+test_inner_hole_orientation_and_reversed_order (demo_1214.test_phase3_boundary.BoundarySyntheticTests.test_inner_hole_orientation_and_reversed_order) ... ok
+test_subpixel_edge_m2_m3a_m3b (demo_1214.test_phase3_boundary.BoundarySyntheticTests.test_subpixel_edge_m2_m3a_m3b) ... ok
+test_tangent_normal_unit_orthogonal_and_outer_orientation (demo_1214.test_phase3_boundary.BoundarySyntheticTests.test_tangent_normal_unit_orthogonal_and_outer_orientation) ... ok
+test_each_phase3_method_group_contains_all_125_images (demo_1214.test_phase3_boundary.Phase3DatasetIntegrityTests.test_each_phase3_method_group_contains_all_125_images) ... ok
+test_m0_is_exact_phase2b_geometry_isolation_copy (demo_1214.test_phase3_boundary.Phase3DatasetIntegrityTests.test_m0_is_exact_phase2b_geometry_isolation_copy) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.453s
+
+OK

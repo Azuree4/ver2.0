@@ -1,0 +1,32 @@
+{
+  "board": {
+    "squares_x": 10,
+    "squares_y": 7,
+    "nominal_square_length_mm": 25.0,
+    "nominal_marker_length_mm": 18.0,
+    "dictionary": "DICT_4X4_50"
+  },
+  "measurements": {
+    "outer_width_10_squares_mm": 251.5,
+    "outer_height_7_squares_mm": 174.5,
+    "internal_8_pitch_x_mm": 201.42,
+    "internal_5_pitch_y_mm": 124.85
+  },
+  "derived": {
+    "pitch_x_mm": 25.1775,
+    "pitch_y_mm": 24.97,
+    "scale_x": 1.0070999999999999,
+    "scale_y": 0.9987999999999999
+  },
+  "assumptions": [
+    "per-axis uniform print scale is a research hypothesis, not proven",
+    "board physical axes are assumed orthogonal",
+    "no caliper uncertainty was supplied; none is assigned",
+    "nominal target remains the detector board for all modes"
+  ],
+  "calibration_source": "calib_charuco.py: default detector, same image observations, flags=0, criteria=(100,1e-9)",
+  "image_size_expected": [
+    1920,
+    1080
+  ]
+}

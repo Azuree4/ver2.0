@@ -1,0 +1,357 @@
+{
+  "foreground_connectivity": 8,
+  "background_connectivity": 4,
+  "cases": [
+    {
+      "case": "empty",
+      "expected_components": 0,
+      "actual_components": 0,
+      "expected_total_holes": 0,
+      "actual_total_holes": 0,
+      "expected_euler_sum": 0,
+      "actual_euler_sum": 0,
+      "component_diagnostics": [],
+      "pass": true
+    },
+    {
+      "case": "solid_rectangle",
+      "expected_components": 1,
+      "actual_components": 1,
+      "expected_total_holes": 0,
+      "actual_total_holes": 0,
+      "expected_euler_sum": 1,
+      "actual_euler_sum": 1,
+      "component_diagnostics": [
+        {
+          "holes": 0,
+          "euler": 1,
+          "iou": 1.0,
+          "changed_pixels": 0
+        }
+      ],
+      "pass": true
+    },
+    {
+      "case": "annulus",
+      "expected_components": 1,
+      "actual_components": 1,
+      "expected_total_holes": 1,
+      "actual_total_holes": 1,
+      "expected_euler_sum": 0,
+      "actual_euler_sum": 0,
+      "component_diagnostics": [
+        {
+          "holes": 1,
+          "euler": 0,
+          "iou": 0.9753086419753086,
+          "changed_pixels": 80
+        }
+      ],
+      "pass": true
+    },
+    {
+      "case": "multiple_annuli",
+      "expected_components": 3,
+      "actual_components": 3,
+      "expected_total_holes": 3,
+      "actual_total_holes": 3,
+      "expected_euler_sum": 0,
+      "actual_euler_sum": 0,
+      "component_diagnostics": [
+        {
+          "holes": 1,
+          "euler": 0,
+          "iou": 0.9636363636363636,
+          "changed_pixels": 48
+        },
+        {
+          "holes": 1,
+          "euler": 0,
+          "iou": 0.9636363636363636,
+          "changed_pixels": 48
+        },
+        {
+          "holes": 1,
+          "euler": 0,
+          "iou": 0.9636363636363636,
+          "changed_pixels": 48
+        }
+      ],
+      "pass": true
+    },
+    {
+      "case": "rectangle_and_annulus",
+      "expected_components": 2,
+      "actual_components": 2,
+      "expected_total_holes": 1,
+      "actual_total_holes": 1,
+      "expected_euler_sum": 1,
+      "actual_euler_sum": 1,
+      "component_diagnostics": [
+        {
+          "holes": 0,
+          "euler": 1,
+          "iou": 1.0,
+          "changed_pixels": 0
+        },
+        {
+          "holes": 1,
+          "euler": 0,
+          "iou": 0.9727891156462585,
+          "changed_pixels": 48
+        }
+      ],
+      "pass": true
+    },
+    {
+      "case": "concave",
+      "expected_components": 1,
+      "actual_components": 1,
+      "expected_total_holes": 0,
+      "actual_total_holes": 0,
+      "expected_euler_sum": 1,
+      "actual_euler_sum": 1,
+      "component_diagnostics": [
+        {
+          "holes": 0,
+          "euler": 1,
+          "iou": 1.0,
+          "changed_pixels": 0
+        }
+      ],
+      "pass": true
+    },
+    {
+      "case": "multiple_holes",
+      "expected_components": 1,
+      "actual_components": 1,
+      "expected_total_holes": 3,
+      "actual_total_holes": 3,
+      "expected_euler_sum": -2,
+      "actual_euler_sum": -2,
+      "component_diagnostics": [
+        {
+          "holes": 3,
+          "euler": -2,
+          "iou": 0.987858347386172,
+          "changed_pixels": 180
+        }
+      ],
+      "pass": true
+    },
+    {
+      "case": "nested_material_island",
+      "expected_components": 2,
+      "actual_components": 2,
+      "expected_total_holes": 1,
+      "actual_total_holes": 1,
+      "expected_euler_sum": 1,
+      "actual_euler_sum": 1,
+      "component_diagnostics": [
+        {
+          "holes": 1,
+          "euler": 0,
+          "iou": 0.9760736196319019,
+          "changed_pixels": 156
+        },
+        {
+          "holes": 0,
+          "euler": 1,
+          "iou": 1.0,
+          "changed_pixels": 0
+        }
+      ],
+      "pass": true
+    },
+    {
+      "case": "border_clipped",
+      "expected_components": 1,
+      "actual_components": 1,
+      "expected_total_holes": 0,
+      "actual_total_holes": 0,
+      "expected_euler_sum": 1,
+      "actual_euler_sum": 1,
+      "component_diagnostics": [
+        {
+          "holes": 0,
+          "euler": 1,
+          "iou": 1.0,
+          "changed_pixels": 0
+        }
+      ],
+      "pass": true
+    },
+    {
+      "case": "diagonal_8_connectivity",
+      "expected_components": 1,
+      "actual_components": 1,
+      "expected_total_holes": 0,
+      "actual_total_holes": 0,
+      "expected_euler_sum": 1,
+      "actual_euler_sum": 1,
+      "component_diagnostics": [
+        {
+          "holes": 0,
+          "euler": 1,
+          "iou": 1.0,
+          "changed_pixels": 0
+        }
+      ],
+      "pass": true
+    },
+    {
+      "case": "narrow_material_bridge",
+      "expected_components": 1,
+      "actual_components": 1,
+      "expected_total_holes": 0,
+      "actual_total_holes": 0,
+      "expected_euler_sum": 1,
+      "actual_euler_sum": 1,
+      "component_diagnostics": [
+        {
+          "holes": 0,
+          "euler": 1,
+          "iou": 1.0,
+          "changed_pixels": 0
+        }
+      ],
+      "pass": true
+    },
+    {
+      "case": "small_hole",
+      "expected_components": 1,
+      "actual_components": 1,
+      "expected_total_holes": 1,
+      "actual_total_holes": 1,
+      "expected_euler_sum": 0,
+      "actual_euler_sum": 0,
+      "component_diagnostics": [
+        {
+          "holes": 1,
+          "euler": 0,
+          "iou": 0.996875,
+          "changed_pixels": 12
+        }
+      ],
+      "pass": true
+    },
+    {
+      "case": "three_different_shapes",
+      "expected_components": 3,
+      "actual_components": 3,
+      "expected_total_holes": 0,
+      "actual_total_holes": 0,
+      "expected_euler_sum": 3,
+      "actual_euler_sum": 3,
+      "component_diagnostics": [
+        {
+          "holes": 0,
+          "euler": 1,
+          "iou": 1.0,
+          "changed_pixels": 0
+        },
+        {
+          "holes": 0,
+          "euler": 1,
+          "iou": 1.0,
+          "changed_pixels": 0
+        },
+        {
+          "holes": 0,
+          "euler": 1,
+          "iou": 1.0,
+          "changed_pixels": 0
+        }
+      ],
+      "pass": true
+    },
+    {
+      "case": "rotated_rectangle",
+      "expected_components": 1,
+      "actual_components": 1,
+      "expected_total_holes": 0,
+      "actual_total_holes": 0,
+      "expected_euler_sum": 1,
+      "actual_euler_sum": 1,
+      "component_diagnostics": [
+        {
+          "holes": 0,
+          "euler": 1,
+          "iou": 1.0,
+          "changed_pixels": 0
+        }
+      ],
+      "pass": true
+    },
+    {
+      "case": "different_object_sizes",
+      "expected_components": 3,
+      "actual_components": 3,
+      "expected_total_holes": 0,
+      "actual_total_holes": 0,
+      "expected_euler_sum": 3,
+      "actual_euler_sum": 3,
+      "component_diagnostics": [
+        {
+          "holes": 0,
+          "euler": 1,
+          "iou": 1.0,
+          "changed_pixels": 0
+        },
+        {
+          "holes": 0,
+          "euler": 1,
+          "iou": 1.0,
+          "changed_pixels": 0
+        },
+        {
+          "holes": 0,
+          "euler": 1,
+          "iou": 1.0,
+          "changed_pixels": 0
+        }
+      ],
+      "pass": true
+    },
+    {
+      "case": "near_touching_one_pixel_gap",
+      "expected_components": 2,
+      "actual_components": 2,
+      "expected_total_holes": 0,
+      "actual_total_holes": 0,
+      "expected_euler_sum": 2,
+      "actual_euler_sum": 2,
+      "component_diagnostics": [
+        {
+          "holes": 0,
+          "euler": 1,
+          "iou": 1.0,
+          "changed_pixels": 0
+        },
+        {
+          "holes": 0,
+          "euler": 1,
+          "iou": 1.0,
+          "changed_pixels": 0
+        }
+      ],
+      "pass": true
+    },
+    {
+      "case": "morphology_induced_merging",
+      "expected_components_before": 2,
+      "actual_components_before": 2,
+      "expected_merged": true,
+      "actual_merged": true,
+      "pass": true
+    },
+    {
+      "case": "small_disconnected_noise_retained_not_classified",
+      "expected_at_least_one_noise_component": true,
+      "observed_additional_components": 10,
+      "pass": true
+    }
+  ],
+  "passed": 18,
+  "failed": 0
+}

@@ -1,0 +1,21 @@
+{
+  "H_undistorted_pixel_to_machine_mm": [
+    [
+      0.39406045998628114,
+      -0.0001546005466203602,
+      -230.65888338008986
+    ],
+    [
+      -0.003918398609115472,
+      -0.3943751858186022,
+      365.27508891441613
+    ],
+    [
+      -3.882755351695959e-06,
+      1.1838619141778766e-05,
+      1.0
+    ]
+  ],
+  "input_point_source": "saved manual raw clicks in homography_machine.json",
+  "machine_coordinates_source": "saved declared A,B,C,E,F coordinates (299x300 mm)"
+}

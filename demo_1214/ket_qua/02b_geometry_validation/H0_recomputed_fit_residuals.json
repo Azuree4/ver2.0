@@ -1,0 +1,33 @@
+{
+  "H0_recomputed_from_K1_D1": [
+    [
+      0.39406045998628114,
+      -0.0001546005466203602,
+      -230.65888338008986
+    ],
+    [
+      -0.003918398609115472,
+      -0.3943751858186022,
+      365.27508891441613
+    ],
+    [
+      -3.882755351695959e-06,
+      1.1838619141778766e-05,
+      1.0
+    ]
+  ],
+  "raw_clicks_from_homography_machine_json": true,
+  "machine_dimensions_unchanged": [
+    299,
+    300
+  ],
+  "fit_residuals_mm": {
+    "A": 0.5614485740661621,
+    "B": 0.04391011968255043,
+    "C": 0.09177862852811813,
+    "E": 0.21801015734672546,
+    "F": 0.8273724317550659
+  },
+  "mean_fit_mm": 0.3485040068626404,
+  "note": "Training residuals only; clicks/declared machine point coordinates are not independent ground truth."
+}

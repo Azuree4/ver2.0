@@ -1,0 +1,39 @@
+{
+  "homography_image_undistorted_to_board_px": [
+    [
+      1.5587639581615362,
+      0.016810607193300697,
+      -1004.7876336692094
+    ],
+    [
+      -0.015511248115282764,
+      1.576703993019374,
+      -657.5696904398384
+    ],
+    [
+      -4.209925051298727e-06,
+      2.0794241193188222e-06,
+      1.0
+    ]
+  ],
+  "source_image": "anh_tim_H.jpg",
+  "camera_calibration": "calib_output\\camera_calibration.json",
+  "image_size": [
+    1920,
+    1080
+  ],
+  "board_size_m": [
+    0.25,
+    0.17500000000000002
+  ],
+  "output_size_px": [
+    1000,
+    700
+  ],
+  "pixels_per_square": 100,
+  "detected_corners": 54,
+  "ransac_inliers": 54,
+  "mean_inlier_error_px": 0.5002292990684509,
+  "max_inlier_error_px": 1.0112706422805786,
+  "coordinate_note": "H áp dụng cho điểm ảnh sau khi khử méo bằng camera_matrix làm newCameraMatrix."
+}

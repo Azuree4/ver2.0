@@ -1,0 +1,4 @@
+﻿filename,prior_evaluated_at,point_count,tangent_count,normal_count,prior_count,max_prior_recompute_error_px,old_prior_count,old_resampled_count,M4R_valid_ratio
+CIR_P01_R1.jpg,resampled P[i],239,239,239,239,0.0,306,239,0.9832635983263598
+CIR_P01_R2.jpg,resampled P[i],239,239,239,239,0.0,307,239,0.9748953974895398
+CIR_P01_R3.jpg,resampled P[i],238,238,238,238,0.0,305,238,0.9831932773109243

@@ -1,0 +1,24 @@
+{
+  "model": "D",
+  "homography": "H1",
+  "calibration": "K1_measured",
+  "board_geometry": "measured",
+  "H_undistorted_pixel_to_local_board_mm": [
+    [
+      0.39011710273789096,
+      0.001208222759419132,
+      -251.50466115964397
+    ],
+    [
+      -0.0016228105404109865,
+      0.391661611742662,
+      -167.27201112510807
+    ],
+    [
+      -8.501022765065837e-06,
+      -8.023928862696138e-07,
+      1.0
+    ]
+  ],
+  "local_frame": "ChArUco inner corner ID0 origin, board x/y, no machine registration"
+}

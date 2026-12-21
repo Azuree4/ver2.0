@@ -1,0 +1,26 @@
+{
+  "input_image_count": 45,
+  "modes": {
+    "chua_bu": {
+      "objects": 74,
+      "images_with_detected_objects": 45,
+      "types": {
+        "mo_bia": 31,
+        "chu_nhat": 21,
+        "vanh_khuyen": 22
+      },
+      "mean_outer_diameter_mm": 51.848318867924526
+    },
+    "bu_thi_sai": {
+      "objects": 74,
+      "images_with_detected_objects": 45,
+      "types": {
+        "mo_bia": 31,
+        "chu_nhat": 21,
+        "vanh_khuyen": 22
+      },
+      "mean_outer_diameter_mm": 51.61528867924528
+    }
+  },
+  "matched_objects": 74
+}

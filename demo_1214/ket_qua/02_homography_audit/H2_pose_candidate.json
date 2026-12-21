@@ -1,0 +1,35 @@
+{
+  "coordinate_system": "local ChArUco plane; origin is board inner corner ID 0; x right, y up; mm",
+  "source_image": "charuco_z0/charuco_z0.jpg",
+  "camera_matrix_file": "camera_calibration_KD_reference.json",
+  "input_coordinate_system": "undistorted pixels using new_K=K",
+  "candidate": "H2: planar homography derived from calibrated solvePnP pose",
+  "H_undistorted_pixel_to_local_board_mm": [
+    [
+      0.38743077313992574,
+      0.0012946321033883079,
+      -249.79957825804595
+    ],
+    [
+      0.0016462339912931502,
+      -0.3924119973559924,
+      167.5941799267307
+    ],
+    [
+      -8.658916856491291e-06,
+      5.022754012748915e-08,
+      1.0
+    ]
+  ],
+  "rvec": [
+    -3.1416230376610903,
+    -0.005156634197147885,
+    -0.015571385893034686
+  ],
+  "tvec_mm": [
+    -130.1153475030343,
+    -43.22340274774539,
+    443.54050506106796
+  ],
+  "pnp_reprojection_rms_px": 0.3822433377271746
+}

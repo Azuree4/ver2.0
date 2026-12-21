@@ -1,0 +1,4 @@
+run,output_dir,image_count,success_count,failures,missing,bias_mm,mae_mm,rmse_mm,pooled_within_position_sd_mm,dev_count,repeat_seen_count,unseen_holdout_count,max_abs_delta_vs_post_mm
+saved_baseline,ket_qua/01_baseline,125,125,0,0,0.05891174814065283,0.11059580645514479,0.14136266289658359,0.023141857887203097,15,60,50,0
+pre_cli_change,ket_qua/regression_20261214/01_baseline,125,125,0,0,0.05891174814065283,0.11059580645514479,0.14136266289658359,0.023141857887203097,15,60,50,0
+post_cli_change,ket_qua/regression_20261214/after_cli,125,125,0,0,0.05891174814065283,0.11059580645514479,0.14136266289658359,0.023141857887203097,15,60,50,0

@@ -1,0 +1,105 @@
+{
+  "winning_pipeline": "B_HSV_background",
+  "parameters": {
+    "pipeline": "B_HSV_background",
+    "channels": "SV",
+    "weights": [
+      0.0,
+      0.7,
+      0.3
+    ],
+    "blur": 3,
+    "morph": 3,
+    "threshold": "otsu",
+    "scale": 1.0
+  },
+  "evaluation": {
+    "sample_positions": [
+      1,
+      3,
+      5,
+      6,
+      8,
+      10,
+      11,
+      13,
+      15,
+      16,
+      18,
+      20,
+      21,
+      23,
+      25
+    ],
+    "sample_images": [
+      "CIR_P01_R1.jpg",
+      "CIR_P03_R1.jpg",
+      "CIR_P05_R1.jpg",
+      "CIR_P06_R1.jpg",
+      "CIR_P08_R1.jpg",
+      "CIR_P10_R1.jpg",
+      "CIR_P11_R1.jpg",
+      "CIR_P13_R1.jpg",
+      "CIR_P15_R1.jpg",
+      "CIR_P16_R1.jpg",
+      "CIR_P18_R1.jpg",
+      "CIR_P20_R1.jpg",
+      "CIR_P21_R1.jpg",
+      "CIR_P23_R1.jpg",
+      "CIR_P25_R1.jpg"
+    ],
+    "success_count": 15,
+    "sample_count": 15,
+    "success_rate_percent": 100.0,
+    "nominal_diameter_mm": 41.9125,
+    "diameter_mae_mm": 0.11155402821216948,
+    "diameter_std_mm": 0.1339777640416803
+  },
+  "camera_model": {
+    "calibration_file": "D:\\sch\\DATN\\ver2.0\\demo_1214\\camera_calibration_KD_reference.json",
+    "homography_file": "D:\\sch\\DATN\\ver2.0\\demo_1214\\homography_machine.json",
+    "new_K_used": [
+      [
+        1135.217487305942,
+        0.0,
+        976.3461566981972
+      ],
+      [
+        0.0,
+        1124.0211546147302,
+        539.3229725747085
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "H_matrix_undistorted_pixel_to_machine_mm": [
+      [
+        0.39396664285306193,
+        -0.00016207596640255756,
+        -230.57941289849612
+      ],
+      [
+        -0.003938026784793204,
+        -0.3943063617573305,
+        365.23343188046374
+      ],
+      [
+        -4.018580711033736e-06,
+        1.1797454099845917e-05,
+        1.0
+      ]
+    ],
+    "camera_height_mm": 445.4090674368892,
+    "camera_height_from_H_mm": 445.4090674368892,
+    "optical_center_on_bed_mm": [
+      151.32953299191593,
+      143.2311939861997
+    ],
+    "delta_Z_mm": 2.0,
+    "estimated_camera_tilt_deg": 0.8014722083094092
+  },
+  "note": "Grid search result selected by success count, then nominal-diameter MAE, then diameter STD. Validate on all 125 captures before deployment."
+}
