@@ -1,0 +1,103 @@
+from __future__ import annotations
+
+from pathlib import Path
+
+from fontTools.pens.svgPathPen import SVGPathPen
+from fontTools.ttLib import TTFont
+from shapely.affinity import scale, translate
+from shapely.geometry import GeometryCollection
+from shapely.geometry.base import BaseGeometry
+from shapely.ops import unary_union
+
+from design.design_model import VectorEngravingDesign, new_design_id
+from design.svg_loader import _parse_path_data, _rings_to_geometry
+
+
+class TextGenerationError(ValueError):
+    pass
+
+
+def text_to_design(
+    text: str,
+    *,
+    font_path: str | Path,
+    font_size_mm: float,
+    name: str | None = None,
+    letter_spacing_mm: float = 0.0,
+    line_spacing: float = 1.2,
+) -> VectorEngravingDesign:
+    """Create reproducible vector text from a specified TrueType/OpenType font file."""
+    if not text:
+        raise TextGenerationError("Văn bản không được rỗng.")
+    if font_size_mm <= 0 or letter_spacing_mm < 0 or line_spacing <= 0:
+        raise TextGenerationError("Cỡ chữ/line spacing phải dương; letter spacing không âm.")
+    path = Path(font_path)
+    if not path.is_file():
+        raise TextGenerationError(f"Không tìm thấy font file: {path}")
+    try:
+        font = TTFont(path, recalcBBoxes=False, recalcTimestamp=False)
+        glyph_set = font.getGlyphSet()
+        cmap = font.getBestCmap() or {}
+        units_per_em = float(font["head"].unitsPerEm)
+        hmtx = font["hmtx"].metrics
+    except Exception as exc:
+        raise TextGenerationError(f"Không đọc được outline font {path}: {exc}") from exc
+    if units_per_em <= 0:
+        raise TextGenerationError("Font unitsPerEm không hợp lệ.")
+
+    scale_factor = float(font_size_mm) / units_per_em
+    line_advance = float(font_size_mm) * float(line_spacing)
+    x_cursor = 0.0
+    y_cursor = 0.0
+    glyph_geometries: list[BaseGeometry] = []
+    missing = set()
+    for character in text:
+        if character == "\n":
+            x_cursor = 0.0
+            y_cursor -= line_advance
+            continue
+        glyph_name = cmap.get(ord(character))
+        if glyph_name is None:
+            missing.add(character)
+            glyph_name = cmap.get(ord("?"))
+        if glyph_name is None:
+            raise TextGenerationError(
+                f"Font không có glyph cho ký tự {character!r} (hoặc fallback '?')."
+            )
+        pen = SVGPathPen(glyph_set)
+        glyph_set[glyph_name].draw(pen)
+        path_data = pen.getCommands()
+        if path_data:
+            subpaths = _parse_path_data(path_data, max(0.02 / scale_factor, 0.25))
+            geometry = _rings_to_geometry(subpaths, "nonzero")
+            if not geometry.is_empty:
+                geometry = scale(
+                    geometry, xfact=scale_factor, yfact=scale_factor, origin=(0, 0)
+                )
+                geometry = translate(geometry, xoff=x_cursor, yoff=y_cursor)
+                glyph_geometries.append(geometry)
+        advance = hmtx.get(glyph_name, (units_per_em, 0))[0] * scale_factor
+        x_cursor += advance + letter_spacing_mm
+    font.close()
+    if not glyph_geometries:
+        raise TextGenerationError("Văn bản không tạo được outline vector có diện tích.")
+    geometry = unary_union(glyph_geometries)
+    if geometry.is_empty:
+        raise TextGenerationError("Outline chữ bị rỗng sau khi ghép glyph.")
+    return VectorEngravingDesign(
+        design_id=new_design_id(),
+        name=name or text[:32],
+        geometry=geometry,
+        source_path=str(path),
+        source_units="font-units",
+        metadata={
+            "format": "text-outline",
+            "text": text,
+            "font_path": str(path),
+            "font_size_mm": float(font_size_mm),
+            "letter_spacing_mm": float(letter_spacing_mm),
+            "line_spacing": float(line_spacing),
+            "missing_glyphs": sorted(missing),
+            "units_normalized_to": "mm",
+        },
+    )
