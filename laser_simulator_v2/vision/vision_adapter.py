@@ -43,6 +43,11 @@ class VisionAdapter:
         )
         return [self._to_workpiece(i, part, width, height, otsu) for i, part in enumerate(parts, 1)]
 
+    def pixel_to_machine(self, pixels, *, thickness_mm=0.0):
+        base = self.pipeline.transform_points(np.asarray(pixels), self.K, self.D, self.H)
+        center = np.asarray(self.camera_center)
+        return center[:2] + (base - center[:2]) * (1 - thickness_mm / center[2])
+
     def machine_to_pixel(self, points_mm: np.ndarray, *, thickness_mm: float = 0.0) -> np.ndarray:
         """Project machine coordinates on a part's top plane back to raw camera pixels."""
         points = np.asarray(points_mm, dtype=np.float64).reshape(-1, 2)
@@ -76,6 +81,15 @@ class VisionAdapter:
         holes = contours[1:]
         if part["loai"] == "vanh_khuyen":
             holes = [hole for hole in holes if cv2.contourArea(hole) > 2000.0]
+        locator_points = []
+        for contour in contours[1:]:
+            if 10.0 <= cv2.contourArea(contour) < 150.0:
+                moments = cv2.moments(contour)
+                if moments["m00"] > 0:
+                    locator_points.append((
+                        float(moments["m10"] / moments["m00"]),
+                        float(moments["m01"] / moments["m00"]),
+                    ))
         annular_contours = {}
         if part["loai"] in {"vanh_khuyen", "mo_bia"} and part.get("fi") is not None:
             def circle_points(fit):
@@ -100,6 +114,7 @@ class VisionAdapter:
                 "hole_boundary_verified": class_name not in {"vanh_khuyen", "mo_bia"} or bool(holes),
                 "inner_contours_px": holes,
                 "hole_count_in_mask": len(holes),
+                "locator_points_px": locator_points,
                 **annular_contours,
                 "machine_pose": {"center_xy_mm": (float(part["x_mm"]), float(part["y_mm"])),
                                  "angle_deg": part.get("goc_may_do")},

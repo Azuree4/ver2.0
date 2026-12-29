@@ -1,0 +1,33 @@
+{
+  "design_id": "design-1c61473f339e",
+  "name": "LOGO B\u00c1CH KHOA - FILE TR\u00ccNH CHI\u1ebeU-03",
+  "kind": "raster",
+  "source_path": "D:\\sch\\LOGO B\u00c1CH KHOA - FILE TR\u00ccNH CHI\u1ebeU-03.png",
+  "metadata": {
+    "format": "png",
+    "pixel_size": [
+      1182,
+      1773
+    ],
+    "units_normalized_to": "mm",
+    "source_bytes_preserved": true
+  },
+  "asset": "design-1c61473f339e.asset.png",
+  "physical_size_mm": [
+    100.0762001524003,
+    150.11430022860046
+  ],
+  "image_mode": "RGBA",
+  "dpi": [
+    299.9994,
+    299.9994
+  ],
+  "transform_matrix": [
+    1.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0
+  ]
+}

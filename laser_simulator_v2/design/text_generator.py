@@ -4,8 +4,8 @@ from pathlib import Path
 
 from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.ttLib import TTFont
-from shapely.affinity import scale, translate
-from shapely.geometry import GeometryCollection
+from shapely.affinity import scale, translate, skew
+from shapely.geometry import box
 from shapely.geometry.base import BaseGeometry
 from shapely.ops import unary_union
 
@@ -25,6 +25,11 @@ def text_to_design(
     name: str | None = None,
     letter_spacing_mm: float = 0.0,
     line_spacing: float = 1.2,
+    bold: bool = False,
+    italic: bool = False,
+    underline: bool = False,
+    case: str = "Original",
+    alignment: str = "Left",
 ) -> VectorEngravingDesign:
     """Create reproducible vector text from a specified TrueType/OpenType font file."""
     if not text:
@@ -51,9 +56,17 @@ def text_to_design(
     y_cursor = 0.0
     glyph_geometries: list[BaseGeometry] = []
     missing = set()
-    for character in text:
+    display = {"TT": str.upper, "tt": str.lower, "Tt": str.title}.get(case, str)(text)
+    lines = []
+    for character in display + "\n":
         if character == "\n":
-            x_cursor = 0.0
+            width = max(0, x_cursor - letter_spacing_mm)
+            if underline and width:
+                glyph_geometries.append(box(0, y_cursor - font_size_mm * .12,
+                                            width, y_cursor - font_size_mm * .07))
+            lines.append((unary_union(glyph_geometries), width))
+            glyph_geometries = []
+            x_cursor = 0
             y_cursor -= line_advance
             continue
         glyph_name = cmap.get(ord(character))
@@ -74,25 +87,34 @@ def text_to_design(
                 geometry = scale(
                     geometry, xfact=scale_factor, yfact=scale_factor, origin=(0, 0)
                 )
+                if bold:
+                    geometry = geometry.buffer(font_size_mm * .022)
+                if italic:
+                    geometry = skew(geometry, xs=12, origin=(0, 0))
                 geometry = translate(geometry, xoff=x_cursor, yoff=y_cursor)
                 glyph_geometries.append(geometry)
         advance = hmtx.get(glyph_name, (units_per_em, 0))[0] * scale_factor
         x_cursor += advance + letter_spacing_mm
     font.close()
-    if not glyph_geometries:
+    if all(line.is_empty for line, _ in lines):
         raise TextGenerationError("Văn bản không tạo được outline vector có diện tích.")
-    geometry = unary_union(glyph_geometries)
+    max_width = max(width for _, width in lines)
+    fraction = {"Left": 0, "Center": .5, "Right": 1}[alignment]
+    geometry = unary_union([translate(line, xoff=(max_width - width) * fraction)
+                            for line, width in lines])
     if geometry.is_empty:
         raise TextGenerationError("Outline chữ bị rỗng sau khi ghép glyph.")
     return VectorEngravingDesign(
         design_id=new_design_id(),
-        name=name or text[:32],
+        name=name or text,
         geometry=geometry,
         source_path=str(path),
         source_units="font-units",
         metadata={
             "format": "text-outline",
             "text": text,
+            "bold": bold, "italic": italic, "underline": underline,
+            "case": case, "alignment": alignment,
             "font_path": str(path),
             "font_size_mm": float(font_size_mm),
             "letter_spacing_mm": float(letter_spacing_mm),

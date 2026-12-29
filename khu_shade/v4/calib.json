@@ -1,0 +1,5 @@
+{
+  "fixed_camera_height_mm": 445.0,
+  "observed_cz_range_mm": [444.33, 448.31],
+  "note": "Chiều cao quy ước dùng để bù thị sai và lập báo cáo H9. Khoảng Cz do người dùng tổng hợp từ nhiều lần hiệu chuẩn."
+}

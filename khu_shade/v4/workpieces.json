@@ -1,0 +1,18 @@
+﻿{
+  "tron_dac": {
+    "height_mm": 2,
+    "source": "demo_1214/phoi_tron/notes/do_duong_kinh.csv"
+  },
+  "chu_nhat": {
+    "height_mm": 2.7,
+    "source": "V4 nominal"
+  },
+  "vanh_khuyen": {
+    "height_mm": 2,
+    "source": "V4 nominal"
+  },
+  "mo_bia": {
+    "height_mm": 2,
+    "source": "V4 nominal"
+  }
+}

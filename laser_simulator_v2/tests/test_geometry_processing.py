@@ -34,6 +34,7 @@ class GeometryProcessingTests(unittest.TestCase):
         self.outer = np.array([[[10, 10]], [[30, 10]], [[30, 30]], [[10, 30]]])
         self.hole = np.array([[[15, 15]], [[25, 15]], [[25, 25]], [[15, 25]]])
         self.margin = {
+            "tron_dac": 1.0,
             "vanh_khuyen": 1.0,
             "mo_bia": 1.0,
             "hinh_chu_nhat": 1.0,

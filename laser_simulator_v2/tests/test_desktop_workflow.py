@@ -8,7 +8,8 @@ from PySide6.QtGui import QWheelEvent
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
 from controller.app_controller import AppController
-from controller.workflow_service import auto_fit_all
+from unittest.mock import patch
+from controller.workflow_service import auto_fit_all, load_app_config
 from design.design_model import VectorEngravingDesign
 from ui.main_window import MainWindow
 from workpiece.models import Workpiece
@@ -97,7 +98,10 @@ class DesktopWorkflowUiTests(unittest.TestCase):
         wp=Workpiece("wp-cal", "hinh_chu_nhat", status="OK")
         design=VectorEngravingDesign("d-cal", "test", LineString([(0,0),(1,1)]))
 
-        result=auto_fit_all([wp], {wp.instance_id: design.design_id}, {design.design_id: design}, {})
+        config = load_app_config()
+        config["calibration"]["enabled"] = False
+        with patch("controller.workflow_service.load_app_config", return_value=config):
+            result=auto_fit_all([wp], {wp.instance_id: design.design_id}, {design.design_id: design}, {})
 
         self.assertTrue(result["blocked"])
         self.assertEqual(result["jobs"], [])

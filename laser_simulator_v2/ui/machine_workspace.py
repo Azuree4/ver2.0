@@ -8,6 +8,14 @@ from simulation.simulator import SimulationResult
 class MachineWorkspace:
     def __init__(self, width_mm=300.0, height_mm=300.0, pixels=900):
         self.width_mm, self.height_mm, self.pixels = width_mm, height_mm, pixels
+    def to_canvas(self, points):
+        scale = self.pixels / max(self.width_mm, self.height_mm)
+        return np.asarray(points) * [scale, -scale] + [60, 60 + self.height_mm * scale]
+
+    def from_canvas(self, points):
+        scale = self.pixels / max(self.width_mm, self.height_mm)
+        return (np.asarray(points) - [60, 60 + self.height_mm * scale]) / [scale, -scale]
+
     def render(self, safe_regions=(), fits=(), simulation=None, *, show_safe_regions=True):
         p, w, h = self.pixels, self.width_mm, self.height_mm
         margin = 60

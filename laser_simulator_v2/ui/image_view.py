@@ -157,8 +157,8 @@ class ImageView(QGraphicsView):
         for contour, closed in self._design_preview:
             if len(contour) >= 2:
                 points = np.rint(contour).astype(np.int32).reshape(-1, 1, 2)
-                cv2.polylines(canvas, [points], closed, (20, 20, 20), 3, cv2.LINE_AA)
-                cv2.polylines(canvas, [points], closed, (255, 255, 0), 1, cv2.LINE_AA)
+                cv2.polylines(canvas, [points], closed, (25, 25, 25), 1, cv2.LINE_AA)
+                cv2.polylines(canvas, [points], closed, (255, 255, 255), 1, cv2.LINE_AA)
         if self._design_drag_enabled and self._design_preview_bounds is not None:
             a = (round(self._design_preview_bounds.left()), round(self._design_preview_bounds.top()))
             b = (round(self._design_preview_bounds.right()), round(self._design_preview_bounds.bottom()))

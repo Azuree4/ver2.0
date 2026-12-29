@@ -1,0 +1,137 @@
+{
+  "camera_matrix": [
+    [
+      1135.217487305942,
+      0.0,
+      976.3461566981972
+    ],
+    [
+      0.0,
+      1124.0211546147302,
+      539.3229725747085
+    ],
+    [
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "distortion_coefficients": [
+    0.0006904644154382124,
+    0.022748929069838508,
+    0.00041411288298310255,
+    0.0022763949587281305,
+    -0.034739534090483006
+  ],
+  "image_width": 1920,
+  "image_height": 1080,
+  "rms_reprojection_error_px": 0.3533324866919365,
+  "board": {
+    "squares_x": 10,
+    "squares_y": 7,
+    "square_length_m": 0.025,
+    "marker_length_m": 0.018,
+    "dictionary": "DICT_4X4_50"
+  },
+  "opencv_version": "5.0.0",
+  "images_used": [
+    "WIN_20261210_14_19_18_Pro.jpg",
+    "WIN_20261210_14_19_30_Pro.jpg",
+    "WIN_20261210_14_19_38_Pro.jpg",
+    "WIN_20261210_14_19_45_Pro.jpg",
+    "WIN_20261210_14_19_51_Pro.jpg",
+    "WIN_20261210_14_20_02_Pro.jpg",
+    "WIN_20261210_14_20_09_Pro.jpg",
+    "WIN_20261210_14_20_14_Pro.jpg",
+    "WIN_20261210_14_20_19_Pro.jpg",
+    "WIN_20261210_14_20_26_Pro.jpg",
+    "WIN_20261210_14_20_40_Pro.jpg",
+    "WIN_20261210_14_21_01_Pro.jpg",
+    "WIN_20261210_14_21_12_Pro.jpg",
+    "WIN_20261210_14_21_22_Pro.jpg",
+    "WIN_20261210_14_21_39_Pro.jpg",
+    "WIN_20261210_14_26_52_Pro.jpg",
+    "WIN_20261210_14_27_00_Pro.jpg",
+    "WIN_20261210_14_27_13_Pro.jpg",
+    "WIN_20261210_14_27_20_Pro.jpg"
+  ],
+  "images_rejected": [],
+  "per_image_reprojection_error": [
+    {
+      "file": "WIN_20261210_14_19_18_Pro.jpg",
+      "reprojection_error_px": 0.3301529761065212
+    },
+    {
+      "file": "WIN_20261210_14_19_30_Pro.jpg",
+      "reprojection_error_px": 0.34595903685211143
+    },
+    {
+      "file": "WIN_20261210_14_19_38_Pro.jpg",
+      "reprojection_error_px": 0.32772614809319506
+    },
+    {
+      "file": "WIN_20261210_14_19_45_Pro.jpg",
+      "reprojection_error_px": 0.32587200296147134
+    },
+    {
+      "file": "WIN_20261210_14_19_51_Pro.jpg",
+      "reprojection_error_px": 0.3363021826704547
+    },
+    {
+      "file": "WIN_20261210_14_20_02_Pro.jpg",
+      "reprojection_error_px": 0.3702783509570514
+    },
+    {
+      "file": "WIN_20261210_14_20_09_Pro.jpg",
+      "reprojection_error_px": 0.3085695961796186
+    },
+    {
+      "file": "WIN_20261210_14_20_14_Pro.jpg",
+      "reprojection_error_px": 0.3454663381104626
+    },
+    {
+      "file": "WIN_20261210_14_20_19_Pro.jpg",
+      "reprojection_error_px": 0.3660514419226879
+    },
+    {
+      "file": "WIN_20261210_14_20_26_Pro.jpg",
+      "reprojection_error_px": 0.34903912841166945
+    },
+    {
+      "file": "WIN_20261210_14_20_40_Pro.jpg",
+      "reprojection_error_px": 0.3016762819070541
+    },
+    {
+      "file": "WIN_20261210_14_21_01_Pro.jpg",
+      "reprojection_error_px": 0.3182784073485405
+    },
+    {
+      "file": "WIN_20261210_14_21_12_Pro.jpg",
+      "reprojection_error_px": 0.3345566133976089
+    },
+    {
+      "file": "WIN_20261210_14_21_22_Pro.jpg",
+      "reprojection_error_px": 0.35535145938410245
+    },
+    {
+      "file": "WIN_20261210_14_21_39_Pro.jpg",
+      "reprojection_error_px": 0.350470670482986
+    },
+    {
+      "file": "WIN_20261210_14_26_52_Pro.jpg",
+      "reprojection_error_px": 0.38612827457192905
+    },
+    {
+      "file": "WIN_20261210_14_27_00_Pro.jpg",
+      "reprojection_error_px": 0.34735301861482903
+    },
+    {
+      "file": "WIN_20261210_14_27_13_Pro.jpg",
+      "reprojection_error_px": 0.438936059147934
+    },
+    {
+      "file": "WIN_20261210_14_27_20_Pro.jpg",
+      "reprojection_error_px": 0.4397760537908257
+    }
+  ]
+}

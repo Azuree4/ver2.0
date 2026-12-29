@@ -17,12 +17,24 @@ Mở ảnh calibration ở độ phân giải 1920×1080. Trong `config/app_conf
 
 Homography v3 được fit trên pixel đã khử méo. Workflow chuyển cấu trúc K/D/H v3 sang kiểu calibration của simulator, rồi bù độ dày lên tọa độ tâm, contour ngoài và contour lỗ trước khi tạo vùng an toàn cho Auto-Fit.
 
+## Thiết kế trên phôi
+
+Chọn phôi trong Object List, sau đó gán chữ hoặc vector từ Design Library. Trong **Design Before Fit** và **Machine / After Fit**, kéo bên trong khung để di chuyển, kéo một góc để đổi tỷ lệ, hoặc kéo nút tròn nối với cạnh trên để xoay. Nút **×** gỡ thiết kế khỏi phôi. Con lăn phóng to để thao tác với chữ nhỏ.
+
+Properties Panel hiển thị X/Y cục bộ (mm), góc tương đối và tỷ lệ. Các nút căn cạnh dùng trục cục bộ của phôi. Căn giữa trên phôi chữ nhật đặt thiết kế tại gốc phôi. Có thể chỉnh riêng nội dung và kiểu chữ của từng phôi dù chúng dùng cùng một mẫu.
+
+Trên `mo_bia` và `vanh_khuyen`, chữ và vector tự uốn theo vành quanh tâm lỗ. Khung cong được kiểm tra theo biên thực và các lỗ định vị. Bấm **Center** để tìm lại cung trống và thu nhỏ thiết kế nếu cần.
+
+Hai tab dùng chung bố cục. **Auto Fit All** giữ nguyên thiết kế đã chỉnh tay và tìm vị trí cho thiết kế chưa chỉnh. Chế độ auto-fit có sẵn trong dịch vụ (khi gọi không kèm bố cục) vẫn hỗ trợ chữ uốn cung.
+
+**Save layout** lưu bố cục theo đường dẫn ảnh, ID và loại phôi trong `output/layouts`. Mở lại cùng ảnh và chạy nhận diện để khôi phục. **Save** ở Design Library lưu mẫu thiết kế.
+
 ## Hạn chế đã biết
 
 - Pipeline v3 cần ảnh đúng kích thước calibration 1920×1080 và nền xanh nhìn thấy được.
 - `tron_dac` được nhận diện và có vùng an toàn hình học; không có hướng pose vì chi tiết tròn đặc không có locator.
 - Sai số 0.1581 mm trong báo cáo v3 là residual fit trên cùng ảnh hiệu chuẩn, không phải kiểm chứng độc lập độ chính xác máy.
-- Các safety margin trong config là 0.0 mm baseline; cần thay bằng giá trị đã duyệt trước khi dùng kết quả Auto-Fit cho sản xuất.
+- Lề hình chữ nhật mặc định là 0,5 mm. Có thể đổi theo loại phôi trong `geometry.safety_margin_mm` của cấu hình.
 
 ## Cấu trúc
 

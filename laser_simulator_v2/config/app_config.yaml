@@ -25,7 +25,7 @@ geometry:
   safety_margin_mm:
     vanh_khuyen: 0.0
     mo_bia: 0.0
-    hinh_chu_nhat: 0.0
+    hinh_chu_nhat: 0.5
     tron_dac: 0.0
   # Mỗi vùng cấm là một danh sách điểm [[x1,y1], [x2,y2], ...] theo mm,
   # gốc dưới-trái. Ví dụ: mo_bia: [[[10,10], [20,10], [20,20], [10,20]]]

@@ -1,0 +1,123 @@
+{
+  "dataset": "raw",
+  "inventory": {
+    "chua_bu": {
+      "input_images": 126,
+      "image_counts": {
+        "H9": 126
+      },
+      "h9_max_corner_shift_px_range": [
+        5.4352543471673025,
+        6.342498533514776
+      ],
+      "invalid_models": {}
+    },
+    "bu_thi_sai": {
+      "input_images": 126,
+      "image_counts": {
+        "H9": 126
+      },
+      "h9_max_corner_shift_px_range": [
+        5.4352543471673025,
+        6.342498533514776
+      ],
+      "invalid_models": {}
+    }
+  },
+  "caliper_disk_mm": [
+    41.99,
+    41.97,
+    41.86,
+    41.83
+  ],
+  "measurements": [
+    {
+      "hieu_chuan": "H9",
+      "che_do": "chua_bu",
+      "loai": "tron_dac",
+      "dai_luong": "tam_x_may_mm",
+      "n": 125,
+      "mean_mm": 152.7145832467752,
+      "sd_mm": 82.49845884085006,
+      "n_positions": 25,
+      "n_at_positions": 125,
+      "pooled_within_sd_mm": 0.009156712569680167,
+      "range_position_means_mm": 242.31206206882112
+    },
+    {
+      "hieu_chuan": "H9",
+      "che_do": "chua_bu",
+      "loai": "tron_dac",
+      "dai_luong": "tam_y_may_mm",
+      "n": 125,
+      "mean_mm": 161.37821044766815,
+      "sd_mm": 86.88727252358412,
+      "n_positions": 25,
+      "n_at_positions": 125,
+      "pooled_within_sd_mm": 0.019218865370202183,
+      "range_position_means_mm": 243.62359770933796
+    },
+    {
+      "hieu_chuan": "H9",
+      "che_do": "chua_bu",
+      "loai": "tron_dac",
+      "dai_luong": "d_ngoai_mm",
+      "n": 125,
+      "mean_mm": 41.983096805096444,
+      "sd_mm": 0.030115100281295083,
+      "reference_mm": 41.9125,
+      "bias_mm": 0.07059680509644442,
+      "mae_mm": 0.07059680509644442,
+      "rmse_mm": 0.0767044509833569,
+      "max_abs_mm": 0.175386425049588,
+      "n_positions": 25,
+      "n_at_positions": 125,
+      "pooled_within_sd_mm": 0.006091668801156489,
+      "range_position_means_mm": 0.1267931416844803
+    },
+    {
+      "hieu_chuan": "H9",
+      "che_do": "bu_thi_sai",
+      "loai": "tron_dac",
+      "dai_luong": "tam_x_may_mm",
+      "n": 125,
+      "mean_mm": 152.71571020501696,
+      "sd_mm": 82.12767131822046,
+      "n_positions": 25,
+      "n_at_positions": 125,
+      "pooled_within_sd_mm": 0.009149763802227815,
+      "range_position_means_mm": 241.22290360094067
+    },
+    {
+      "hieu_chuan": "H9",
+      "che_do": "bu_thi_sai",
+      "loai": "tron_dac",
+      "dai_luong": "tam_y_may_mm",
+      "n": 125,
+      "mean_mm": 161.32124072717738,
+      "sd_mm": 86.49688508970614,
+      "n_positions": 25,
+      "n_at_positions": 125,
+      "pooled_within_sd_mm": 0.019215480755179676,
+      "range_position_means_mm": 242.52909412660387
+    },
+    {
+      "hieu_chuan": "H9",
+      "che_do": "bu_thi_sai",
+      "loai": "tron_dac",
+      "dai_luong": "d_ngoai_mm",
+      "n": 125,
+      "mean_mm": 41.79440872956793,
+      "sd_mm": 0.029979751515986888,
+      "reference_mm": 41.9125,
+      "bias_mm": -0.11809127043207883,
+      "mae_mm": 0.11809127043207883,
+      "rmse_mm": 0.12180781325192162,
+      "max_abs_mm": 0.1591075813658307,
+      "n_positions": 25,
+      "n_at_positions": 125,
+      "pooled_within_sd_mm": 0.006064290514409395,
+      "range_position_means_mm": 0.12622328486794032
+    }
+  ]
+}

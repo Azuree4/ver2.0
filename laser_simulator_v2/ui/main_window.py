@@ -1,10 +1,15 @@
 ﻿from __future__ import annotations
 from pathlib import Path
-from PySide6.QtCore import Qt, Slot, QTimer
+from dataclasses import replace
+from design.layout_store import read_layout, save_layout
+from design.local_placement import LocalPlacement, fit_annular, frame_fits, is_annular, rotate_xy
+from ui.placement_view import PlacementView, painter_path
+from ui.text_properties import TextProperties, number
+from PySide6.QtCore import Qt, Slot
 from PySide6.QtWidgets import (
     QFileDialog, QLabel, QListWidget, QMainWindow, QMessageBox, QPlainTextEdit,
     QSplitter, QVBoxLayout, QWidget, QHBoxLayout, QPushButton, QFormLayout, QGroupBox,
-    QInputDialog, QTabWidget, QComboBox, QDoubleSpinBox, QCheckBox,
+    QScrollArea, QGridLayout, QInputDialog, QTabWidget, QComboBox, QDoubleSpinBox, QCheckBox,
 )
 import numpy as np
 import cv2
@@ -18,7 +23,7 @@ from design.svg_loader import load_svg
 from design.text_generator import text_to_design
 from ui.image_view import ImageView
 from ui.machine_workspace import MachineWorkspace
-from controller.workflow_service import auto_fit_all, validate_all, load_app_config
+from controller.workflow_service import auto_fit_all, validate_all, load_app_config, prepare_surface, _transformer
 from simulation.simulator import LaserSimulator
 from vision.vision_adapter import VisionAdapter
 
@@ -27,6 +32,7 @@ class MainWindow(QMainWindow):
         super().__init__()
         self.controller = controller
         self.current_image_path: str | None = None
+        self._library_preview_visible = False
         self.workpieces = []
         self._workpieces_by_id = {}
         self.design_repository = DesignRepository(Path(__file__).resolve().parents[1] / "output" / "designs")
@@ -35,12 +41,12 @@ class MainWindow(QMainWindow):
         self._fit_state = None
         self._validation = {}
         self._simulation = None
-        self._manual_design_positions: dict[str, tuple[float, float]] = {}
-        self._preview_fit_position: tuple[float, float] | None = None
-        self._preview_timer = QTimer(self)
-        self._preview_timer.setSingleShot(True)
-        self._preview_timer.setInterval(180)
-        self._preview_timer.timeout.connect(self._refresh_design_preview)
+        self._placements = {}
+        self._edited = set()
+        self._instance_text = {}
+        self._surfaces = {}
+        self._surface_errors = {}
+        self._mapper = None
         self._config = load_app_config()
         machine = self._config.get("machine", {})
         self._calibration_enabled = bool(
@@ -50,6 +56,7 @@ class MainWindow(QMainWindow):
             float(machine.get("bed_width_mm", 300.0)),
             float(machine.get("bed_height_mm", 300.0)),
         )
+        self._load_layout_on_detect = False
         self._safe_region_visible = True
         self._saved_designs = self.design_repository.load_all()
         self._saved_designs = self._migrate_text_spacing(self._saved_designs)
@@ -92,6 +99,9 @@ class MainWindow(QMainWindow):
         design_actions.addWidget(self.save_design_button)
         design_actions.addWidget(self.delete_design_button)
         left_layout.addLayout(design_actions)
+        self.save_layout_button = QPushButton("Save layout")
+        self.save_layout_button.clicked.connect(self._save_layout)
+        left_layout.addWidget(self.save_layout_button)
         self.transform_design_button = QPushButton("Scale / Rotate / Move")
         left_layout.addWidget(self.transform_design_button)
         left.setMinimumWidth(180)
@@ -111,9 +121,9 @@ class MainWindow(QMainWindow):
         toolbar.addWidget(self.image_label)
         center_layout.addLayout(toolbar)
         self.workspace_tabs = QTabWidget()
-        self.image_view = ImageView()
-        self.design_before_view = ImageView()
-        self.machine_view = ImageView()
+        self.image_view = PlacementView()
+        self.design_before_view = PlacementView()
+        self.machine_view = PlacementView()
         self.simulation_view = ImageView()
         initial_machine_view = self._machine_workspace.render()
         self.machine_view.set_image(initial_machine_view, fit=True)
@@ -152,12 +162,6 @@ class MainWindow(QMainWindow):
         self.property_machine_angle = QLabel("—")
         self.property_design_height = QLabel("—")
         self.design_assignment = QComboBox()
-        self.design_anchor = QComboBox()
-        self.design_anchor.addItem("Tâm", "CENTER")
-        self.design_anchor.addItem("Trục X−", "X-")
-        self.design_anchor.addItem("Trục X+", "X+")
-        self.design_anchor.addItem("Trục Y−", "Y-")
-        self.design_anchor.addItem("Trục Y+", "Y+")
         self.fit_strategy = QComboBox()
         self.fit_strategy.addItems(["CENTER_FIT", "MAX_SIZE_FIT", "USER_POSITION_FIT"])
         self.fit_strategy.setCurrentText("MAX_SIZE_FIT")
@@ -175,18 +179,37 @@ class MainWindow(QMainWindow):
         form.addRow("Machine XY", self.property_machine_position)
         form.addRow("Machine angle", self.property_machine_angle)
         form.addRow("Design", self.design_assignment)
-        form.addRow("Căn design", self.design_anchor)
-        form.addRow("Chiều cao design", self.property_design_height)
-        form.addRow("Fit strategy", self.fit_strategy)
-        form.addRow("Relative angle", self.relative_angle)
+        form.addRow("Design height", self.property_design_height)
+        form.addRow("Auto-fit strategy", self.fit_strategy)
         form.addRow("Status", self.property_status)
         right_layout.addWidget(properties)
+        self.pose_group = QGroupBox("Placement on workpiece")
+        pose_form = QFormLayout(self.pose_group)
+        self.pose_fields = {"dx": number(-10000,10000), "dy": number(-10000,10000),
+                            "angle": self.relative_angle, "scale": number(.001,1000)}
+        for label, widget in zip(("Local X (mm)", "Local Y (mm)", "Rotation", "Scale"), self.pose_fields.values()):
+            pose_form.addRow(label, widget)
+        grid = QGridLayout()
+        for label, row, col in (("Top",0,1), ("Left",1,0), ("Center",1,1), ("Right",1,2), ("Bottom",2,1)):
+            button = QPushButton(label)
+            button.clicked.connect(lambda _, edge=label: self._align(edge))
+            grid.addWidget(button, row, col)
+        pose_form.addRow(grid)
+        self.bounds_label = QLabel()
+        pose_form.addRow(self.bounds_label)
+        right_layout.addWidget(self.pose_group)
+        self.pose_group.setEnabled(False)
+        self.text_properties = TextProperties()
+        right_layout.addWidget(self.text_properties)
         right_layout.addStretch(1)
-        right.setMinimumWidth(220)
+        scroll = QScrollArea()
+        scroll.setWidgetResizable(True)
+        scroll.setWidget(right)
+        scroll.setMinimumWidth(275)
 
         columns.addWidget(left)
         columns.addWidget(center)
-        columns.addWidget(right)
+        columns.addWidget(scroll)
         columns.setStretchFactor(0, 1)
         columns.setStretchFactor(1, 4)
         columns.setStretchFactor(2, 1)
@@ -215,10 +238,18 @@ class MainWindow(QMainWindow):
         self.delete_design_button.clicked.connect(self._delete_selected_design)
         self.transform_design_button.clicked.connect(self._transform_selected_design)
         self.design_assignment.currentIndexChanged.connect(self._assignment_changed)
-        self.design_anchor.currentIndexChanged.connect(self._anchor_changed)
-        self.fit_strategy.currentIndexChanged.connect(self._schedule_design_preview)
-        self.relative_angle.valueChanged.connect(self._schedule_design_preview)
-        self.image_view.design_dragged.connect(self._design_preview_dragged)
+        for key, widget in self.pose_fields.items():
+            widget.valueChanged.connect(lambda value, field=key: self._pose_changed(field, value))
+        self.text_properties.changed.connect(self._edit_text)
+        self.workspace_tabs.currentChanged.connect(self._camera_preview)
+        self.image_view.design_dragged.connect(
+            lambda start, end: self._gesture(self.image_view, self.property_name.text(), "move", start, end))
+
+        for view in (self.design_before_view, self.machine_view):
+            view.selected.connect(self._canvas_select)
+            view.removed.connect(self._detach)
+            view.manipulated.connect(lambda key, mode, start, end, canvas=view:
+                                     self._gesture(canvas, key, mode, start, end))
         self.auto_fit_button.clicked.connect(self._auto_fit_all)
         self.validate_button.clicked.connect(self._validate_all)
         self.simulate_button.clicked.connect(self._simulate)
@@ -241,20 +272,69 @@ class MainWindow(QMainWindow):
 
     @Slot(object, str, int, int)
     def _show_image(self, image: object, path: str, width: int, height: int) -> None:
+        self._library_preview_visible = False
         self.image_view.set_image(image, fit=True)
+        self.design_before_view.set_image(image, fit=True)
+        self._reset_surfaces()
         self._fit_state = None; self._validation = {}; self._simulation = None
         self.workpieces = []
         self._workpieces_by_id = {}
         self._assignments.clear()
+        self._instance_text.clear()
+        self._placements.clear()
+        self._edited.clear()
         self.object_list.clear()
         self._clear_properties()
+        self._load_layout_on_detect = True
         self.current_image_path = path
         self.image_label.setText(Path(path).name)
         self.statusBar().showMessage(f"Image loaded: {width} × {height}")
 
     @Slot(object)
     def _show_workpieces(self, workpieces: object) -> None:
+        self._reset_surfaces()
+        if self._library_preview_visible and self.image_view.has_image:
+            self.design_before_view.set_image(self.image_view._source_image, fit=True)
+            self._library_preview_visible = False
         self.workpieces = list(workpieces)
+        classes = {wp.instance_id: wp.class_name for wp in self.workpieces}
+        for key in list(self._assignments):
+            previous = self._workpieces_by_id.get(key)
+            if previous and classes.get(key) != previous.class_name:
+                del self._assignments[key]
+                self._placements.pop(key, None)
+                self._instance_text.pop(key, None)
+                self._edited.discard(key)
+        for wp in self.workpieces:
+            try:
+                surface = prepare_surface(wp, _transformer(self._config), self._config)
+                if not surface[1].valid:
+                    raise ValueError(", ".join(surface[1].errors))
+                if self._mapper is None:
+                    self._mapper = VisionAdapter()
+                self._surfaces[wp.instance_id] = surface
+            except Exception as exc:
+                self._surface_errors[wp.instance_id] = str(exc)
+        self._draw_surfaces()
+        self.design_before_view.set_workpieces(self.workpieces)
+        if self._load_layout_on_detect and self.workpieces:
+            try:
+                restored = read_layout(self.design_repository, self.current_image_path, self.workpieces)
+                for key, (design_id, pose, text) in restored.items():
+                    self._assignments[key] = design_id
+                    if key in self._surfaces:
+                        machine, safe = self._surfaces[key]
+                        source = text or self._designs_by_id[design_id]
+                        if is_annular(machine) and isinstance(source, VectorEngravingDesign):
+                            if not pose.fits(source.geometry, machine, safe):
+                                pose = fit_annular(source.geometry, machine, safe) or pose
+                    self._placements[key] = pose
+                    self._edited.add(key)
+                    if text:
+                        self._instance_text[key] = text
+            except (OSError, ValueError, KeyError, TypeError) as exc:
+                self._append_log(f"Could not restore layout: {exc}")
+            self._load_layout_on_detect = False
         self._workpieces_by_id = {wp.instance_id: wp for wp in self.workpieces}
         self.object_list.clear()
         for workpiece in self.workpieces:
@@ -382,11 +462,11 @@ class MainWindow(QMainWindow):
         if design is None:
             return
         try:
-            preview = render_design_preview(design)
-            self.design_before_view.set_image(preview)
             if self.object_list.currentItem() is not None:
                 self._set_active_design(design.design_id)
             else:
+                self._library_preview_visible = True
+                self.design_before_view.set_image(render_design_preview(design))
                 self.workspace_tabs.setCurrentWidget(self.design_before_view)
                 self.image_label.setText(f"Design: {design.name}")
             self.statusBar().showMessage(
@@ -431,7 +511,7 @@ class MainWindow(QMainWindow):
             return
         spacing, accepted = QInputDialog.getDouble(
             self, "Letter spacing", "Space between letters (mm)",
-            max(0.5, size * 0.12), 0.0, 100.0, 2,
+            max(0.8, size * 0.18), 0.0, 100.0, 2,
         )
         if not accepted:
             return
@@ -450,17 +530,32 @@ class MainWindow(QMainWindow):
         migrated = []
         for design in designs:
             metadata = getattr(design, "metadata", {})
+            full_text = metadata.get("text") if isinstance(metadata, dict) else None
             if (
                 isinstance(design, VectorEngravingDesign)
+                and isinstance(full_text, str) and len(full_text) > 32
+                and design.name == full_text[:32]
+            ):
+                design = VectorEngravingDesign(
+                    design_id=design.design_id, name=full_text,
+                    geometry=design.geometry, source_path=design.source_path,
+                    source_units=design.source_units, metadata=design.metadata,
+                )
+                metadata = design.metadata
+            if (
+                isinstance(design, VectorEngravingDesign)
+                and "alignment" not in metadata
                 and metadata.get("format") == "text-outline"
-                and float(metadata.get("letter_spacing_mm", 0.0)) <= 0.0
+                and float(metadata.get("letter_spacing_mm", 0.0)) < max(
+                    0.8, float(metadata.get("font_size_mm", 10.0)) * 0.18
+                )
                 and metadata.get("text") and metadata.get("font_path")
                 and Path(metadata["font_path"]).is_file()
             ):
                 font_size = float(metadata.get("font_size_mm", 10.0))
                 rebuilt = text_to_design(
                     metadata["text"], font_path=metadata["font_path"],
-                    font_size_mm=font_size, letter_spacing_mm=max(0.5, font_size * 0.12),
+                    font_size_mm=font_size, letter_spacing_mm=max(0.8, font_size * 0.18),
                     name=design.name,
                 )
                 design = VectorEngravingDesign(
@@ -601,12 +696,23 @@ class MainWindow(QMainWindow):
             return
         self.design_repository.delete(design_id)
         self._designs_by_id.pop(design_id, None)
+        for key in list(self._assignments):
+            if self._assignments[key] == design_id:
+                self._assignments.pop(key)
+                self._placements.pop(key, None)
+                self._edited.discard(key)
+                self._instance_text.pop(key, None)
+        self._invalidate()
         self.design_list.takeItem(row)
+        if self.object_list.currentItem():
+            self._select_workpiece(self.object_list.currentItem(), None)
+
         self._append_log(f"Design deleted: {design_name}")
         if self.design_list.count():
             self.design_list.setCurrentRow(min(row, self.design_list.count() - 1))
         else:
-            self.design_before_view.set_image(np.full((480, 640, 3), 250, dtype=np.uint8))
+            if not self.workpieces:
+                self.design_before_view.set_image(np.full((480, 640, 3), 250, dtype=np.uint8))
             self.image_label.setText("No design selected")
 
     def _assignment_changed(self, _index: int) -> None:
@@ -616,43 +722,20 @@ class MainWindow(QMainWindow):
         design_id = self.design_assignment.currentData()
         if design_id: self._assignments[wp_id] = design_id
         else: self._assignments.pop(wp_id, None)
-        self._manual_design_positions.pop(wp_id, None)
-        self._fit_state = None
-        self._validation = {}
-        self._append_log(f"{wp_id}: design assignment {design_id or 'cleared'}")
+        self._placements.pop(wp_id, None)
+        self._instance_text.pop(wp_id, None)
+        self._edited.discard(wp_id)
+        self._invalidate()
         self._refresh_design_preview()
 
-    def _set_active_design(self, design_id: str | None) -> None:
-        item = self.object_list.currentItem()
-        if item is None:
-            return
-        wp_id = item.data(Qt.ItemDataRole.UserRole)
-        self.design_assignment.blockSignals(True)
+    def _set_active_design(self, design_id):
         index = self.design_assignment.findData(design_id)
-        if index < 0 and design_id is not None:
-            design = self._designs_by_id.get(design_id)
-            if design is not None:
-                self.design_assignment.addItem(design.name, design_id)
-                index = self.design_assignment.count() - 1
-        self.design_assignment.setCurrentIndex(max(0, index))
-        self.design_assignment.blockSignals(False)
-        if design_id is None:
-            self._assignments.pop(wp_id, None)
-        else:
-            self._assignments[wp_id] = design_id
-        self._manual_design_positions.pop(wp_id, None)
-        self._fit_state = None
-        self.workspace_tabs.setCurrentWidget(self.image_view)
+        if index < 0:
+            self.design_assignment.addItem(self._designs_by_id[design_id].name, design_id)
+            index = self.design_assignment.count() - 1
+        self.design_assignment.setCurrentIndex(index)
+        self.workspace_tabs.setCurrentWidget(self.design_before_view)
         self._refresh_design_preview()
-
-    def _anchor_changed(self, _index: int) -> None:
-        item = self.object_list.currentItem()
-        if item is not None:
-            self._manual_design_positions.pop(item.data(Qt.ItemDataRole.UserRole), None)
-        self._schedule_design_preview()
-
-    def _schedule_design_preview(self, _value=None) -> None:
-        self._preview_timer.start()
 
     @staticmethod
     def _geometry_contours(geometry):
@@ -669,78 +752,222 @@ class MainWindow(QMainWindow):
             return [line for part in geometry.geoms for line in MainWindow._geometry_contours(part)]
         return []
 
-    def _refresh_design_preview(self, _value=None) -> None:
-        self.image_view.set_design_preview([])
-        self.property_design_height.setText("—")
-        self._preview_fit_position = None
-        item = self.object_list.currentItem()
-        if item is None:
+    @property
+    def _views(self):
+        return self.design_before_view, self.machine_view
+
+    def _invalidate(self):
+        self._fit_state = None
+        self._validation = {}
+        if self._simulation is not None:
+            self.simulation_view.set_image(self._machine_workspace.render())
+        self._simulation = None
+
+    def _reset_surfaces(self):
+        self._invalidate()
+        self.image_view.regions.clear()
+        self.image_view.viewport().update()
+        self._surfaces.clear()
+        self._surface_errors.clear()
+        for view in self._views:
+            view.overlays.clear()
+            view.regions.clear()
+            view.active = view.gesture = None
+            view.viewport().update()
+        self.machine_view.set_image(self._machine_workspace.render())
+
+    def _canvas_select(self, key):
+        for row in range(self.object_list.count()):
+            if self.object_list.item(row).data(Qt.ItemDataRole.UserRole) == key:
+                self.object_list.setCurrentRow(row)
+                break
+
+    def _detach(self, key):
+        self._canvas_select(key)
+        self.design_assignment.setCurrentIndex(0)
+
+    def _design(self, key):
+        return self._instance_text.get(key) or self._designs_by_id.get(self._assignments.get(key))
+
+    def _project(self, view, points, wp):
+        if view is self.machine_view:
+            return self._machine_workspace.to_canvas(points)
+        thickness = wp.metadata.get("measurements", {}).get("chieu_day_danh_dinh_mm") or 2.
+        return self._mapper.machine_to_pixel(points, thickness_mm=thickness)
+
+    def _project_contours(self, view, geometry, wp):
+        contours = self._geometry_contours(geometry)
+        if not contours:
+            return []
+        points = self._project(view, np.vstack([p for p, _ in contours]), wp)
+        parts = np.split(points, np.cumsum([len(p) for p, _ in contours[:-1]]))
+        return [(p, closed) for p, (_, closed) in zip(parts, contours)]
+
+    def _draw_surfaces(self):
+        regions = [safe for _, safe in self._surfaces.values()]
+        self.machine_view.set_image(self._machine_workspace.render(
+            regions, show_safe_regions=self._safe_region_visible))
+        view = self.design_before_view
+        view.regions.clear()
+        if self._safe_region_visible and self._mapper:
+            for key, (wp, safe) in self._surfaces.items():
+                view.regions[key] = painter_path(self._project_contours(view, safe.safe_region, wp))
+        self.image_view.regions = dict(view.regions)
+        self.image_view.viewport().update()
+        view.viewport().update()
+
+    def _refresh_design_preview(self):
+        key = self.property_name.text()
+        for view in self._views:
+            view.active = key
+            for old in list(view.overlays):
+                if old not in self._assignments or old not in self._surfaces:
+                    del view.overlays[old]
+            view.viewport().update()
+        design = self._design(key)
+        self.text_properties.bind(design)
+        editable = key in self._surfaces and isinstance(design, VectorEngravingDesign)
+        self.pose_group.setEnabled(editable)
+        if not editable:
+            if key in self._surface_errors:
+                self.property_safe_region.setText(self._surface_errors[key])
+            self.bounds_label.setText(self._surface_errors.get(key, ""))
+            self.property_design_height.setText("—")
+        for instance in self._assignments:
+            if instance in self._surfaces and (instance == key or instance not in self.machine_view.overlays):
+                self._draw_design(instance)
+
+        self._camera_preview()
+
+    def _camera_preview(self, *_):
+        if self.workspace_tabs.currentWidget() is not self.image_view:
             return
-        wp_id = item.data(Qt.ItemDataRole.UserRole)
-        design_id = self._assignments.get(wp_id)
-        workpiece = self._workpieces_by_id.get(wp_id)
-        design = self._designs_by_id.get(design_id) if design_id else None
-        if workpiece is None or design is None or workpiece.status != "OK":
-            return
-        try:
-            designs = dict(self._designs_by_id)
-            if not isinstance(design, VectorEngravingDesign):
-                from shapely.geometry import box
-                designs[design_id] = VectorEngravingDesign(
-                    design_id=design.design_id, name=design.name,
-                    geometry=box(-design.physical_size_mm[0] / 2, -design.physical_size_mm[1] / 2,
-                                 design.physical_size_mm[0] / 2, design.physical_size_mm[1] / 2),
-                )
-            settings = self._settings_snapshot(preview=True)
-            state = auto_fit_all(
-                [workpiece], {wp_id: design_id}, designs, {wp_id: settings[wp_id]},
-            )
-            if state.get("blocked") or not state.get("fits"):
-                return
-            fit = next(iter(state["fits"].values()))
-            if not fit.success or fit.geometry_mm is None:
-                return
-            self._preview_fit_position = fit.position_xy_mm
-            contours_mm = self._geometry_contours(fit.geometry_mm)
-            thickness = float(workpiece.metadata.get("measurements", {}).get("chieu_day_danh_dinh_mm") or 2.0)
-            mapper = VisionAdapter()
-            contours_px = [
-                (mapper.machine_to_pixel(points, thickness_mm=thickness), closed)
-                for points, closed in contours_mm
-            ]
-            self.image_view.set_design_preview(
-                contours_px, draggable=workpiece.class_name == "hinh_chu_nhat"
-            )
-            min_x, min_y, max_x, max_y = fit.geometry_mm.bounds
-            self.property_design_height.setText(f"{max_y - min_y:.2f} mm")
-        except Exception as exc:
+        key = self.property_name.text()
+        design = self._design(key)
+        if key in self._surfaces and key in self._placements and isinstance(design, VectorEngravingDesign):
+            wp, _ = self._surfaces[key]
+            geometry, _ = self._placements[key].project(design.geometry, wp)
+            self.image_view.set_design_preview(self._project_contours(self.image_view, geometry, wp),
+                                               draggable=wp.class_name == "hinh_chu_nhat")
+        else:
             self.image_view.set_design_preview([])
-            self._append_log(f"Design preview {wp_id}: {exc}")
 
-    def _design_preview_dragged(self, start_px, end_px) -> None:
-        item = self.object_list.currentItem()
-        if item is None:
+    def _draw_design(self, key):
+        wp, safe = self._surfaces[key]
+        design = self._design(key)
+        if not isinstance(design, VectorEngravingDesign):
+            for view in self._views:
+                view.overlays.pop(key, None)
+                view.viewport().update()
             return
-        wp_id = item.data(Qt.ItemDataRole.UserRole)
-        workpiece = self._workpieces_by_id.get(wp_id)
-        if workpiece is None or workpiece.class_name != "hinh_chu_nhat" or self._preview_fit_position is None:
+        if key not in self._placements:
+            pose = LocalPlacement()
+            if is_annular(wp):
+                pose = fit_annular(design.geometry, wp, safe) or LocalPlacement()
+            self._placements[key] = pose
+        pose = self._placements[key]
+        geometry, corners = pose.project(design.geometry, wp)
+        valid = frame_fits(corners, safe)
+        for view in self._views:
+            view.set_overlay(key, self._project_contours(view, geometry, wp),
+                             self._project(view, corners, wp), valid)
+        if key == self.property_name.text():
+            self.property_machine_position.setText(f"({wp.origin_xy_mm[0]:.2f}, {wp.origin_xy_mm[1]:.2f}) mm")
+            self.property_machine_angle.setText(f"{wp.angle_deg:.2f}°")
+            self.property_safe_region.setText(f"Margin {safe.safety_margin_mm:g} mm")
+            self.bounds_label.setText("Inside engraving region" if valid else "Out of Bounds")
+            self.bounds_label.setStyleSheet("color: #218759" if valid else "color: #e43142")
+            for field, widget in self.pose_fields.items():
+                widget.blockSignals(True)
+                widget.setValue(getattr(pose, field))
+                widget.blockSignals(False)
+            height = design.geometry.bounds[3] - design.geometry.bounds[1]
+            self.property_design_height.setText(f"{height * pose.scale:.2f} mm")
+
+    def _save_layout(self):
+        if not self.current_image_path or not self.workpieces:
+            self.statusBar().showMessage("Open an image and detect workpieces first", 4000)
             return
         try:
-            mapper = VisionAdapter()
-            thickness = float(workpiece.metadata.get("measurements", {}).get("chieu_day_danh_dinh_mm") or 2.7)
-            machine_delta = mapper.pipeline.transform_points(
-                np.asarray([start_px, end_px], dtype=float)
-            )
-            factor = (float(mapper.camera_center[2]) - thickness) / float(mapper.camera_center[2])
-            delta = (machine_delta[1] - machine_delta[0]) * factor
-            self._manual_design_positions[wp_id] = (
-                self._preview_fit_position[0] + float(delta[0]),
-                self._preview_fit_position[1] + float(delta[1]),
-            )
-            self._refresh_design_preview()
-        except Exception as exc:
-            self._append_log(f"Không kéo được design: {exc}")
+            path = save_layout(self.design_repository, self.current_image_path, self.workpieces,
+                               self._assignments, self._placements, self._instance_text)
+            self._append_log(f"Layout saved: {path}")
+        except (OSError, ValueError) as exc:
+            QMessageBox.warning(self, "Save layout", str(exc))
 
+    def _set_pose(self, key, pose):
+        self._placements[key] = pose
+        self._edited.add(key)
+        self._invalidate()
+        self._draw_design(key)
+        self._camera_preview()
+
+    def _pose_changed(self, field, value):
+        key = self.property_name.text()
+        if key in self._placements:
+            self._set_pose(key, replace(self._placements[key], **{field: value}))
+
+    def _gesture(self, canvas, key, mode, start, end):
+        wp, _ = self._surfaces[key]
+        pose = self._placements[key]
+        points = np.array([start, end])
+        if canvas is self.machine_view:
+            points = self._machine_workspace.from_canvas(points)
+        else:
+            thickness = wp.metadata.get("measurements", {}).get("chieu_day_danh_dinh_mm") or 2.
+            points = self._mapper.pixel_to_machine(points, thickness_mm=thickness)
+        if mode == "move":
+            dx, dy = rotate_xy(points[1] - points[0], -wp.angle_deg)
+            pose = replace(pose, dx=pose.dx + dx, dy=pose.dy + dy)
+        else:
+            a, b = points - pose.world_center(wp)
+            if min(np.linalg.norm(a), np.linalg.norm(b)) < 1e-6:
+                return
+            if mode == "scale":
+                pose = replace(pose, scale=np.clip(pose.scale * np.linalg.norm(b) / np.linalg.norm(a), .001, 1000))
+            else:
+                delta = np.degrees(np.arctan2(a[0]*b[1]-a[1]*b[0], a @ b))
+                pose = replace(pose, angle=(pose.angle + delta + 180) % 360 - 180)
+        self._set_pose(key, pose)
+
+    def _align(self, edge):
+        key = self.property_name.text()
+        wp, safe = self._surfaces[key]
+        pose = self._placements[key]
+        if is_annular(wp):
+            aligned = fit_annular(self._design(key).geometry, wp, safe, edge,
+                                   None if edge == "Center" else pose.scale)
+        elif edge == "Center":
+            self._set_pose(key, replace(pose, dx=0, dy=0))
+            return
+        else:
+            from design.local_placement import align_to_region
+            aligned = align_to_region(pose, self._design(key).geometry, wp, safe, edge)
+        if aligned is not None:
+            self._set_pose(key, aligned)
+        else:
+            self.statusBar().showMessage("No safe alignment at this scale", 4000)
+
+    def _edit_text(self, options):
+        key = self.property_name.text()
+        original = self._design(key)
+        if not original:
+            return
+        try:
+            design = text_to_design(**options, name=original.name)
+        except ValueError as exc:
+            self.statusBar().showMessage(str(exc), 4000)
+            return
+        if key in self._surfaces and is_annular(self._surfaces[key][0]):
+            wp, safe = self._surfaces[key]
+            pose = self._placements[key]
+            if not pose.fits(design.geometry, wp, safe):
+                self._placements[key] = fit_annular(design.geometry, wp, safe) or pose
+        self._instance_text[key] = design
+        self._edited.add(key)
+        self._invalidate()
+        if key in self._surfaces:
+            self._draw_design(key)
     def _fit_current_view(self) -> None:
         view = self.workspace_tabs.currentWidget()
         if isinstance(view, ImageView):
@@ -749,46 +976,11 @@ class MainWindow(QMainWindow):
     def _set_safe_region_visible(self, visible: bool) -> None:
         self._safe_region_visible = visible
         self.image_view.set_geometry_visible(visible)
-        if self._fit_state is not None and not self._fit_state.get("blocked"):
-            self._refresh_machine_views()
+        self._draw_surfaces()
 
-    def _refresh_machine_views(self) -> None:
-        if self._fit_state is None or self._fit_state.get("blocked"):
-            return
-        state = self._fit_state
-        safe_regions = list(state["safe_regions"].values())
-        fits = list(state["fits"].values())
-        self.machine_view.set_image(
-            self._machine_workspace.render(
-                safe_regions, fits, show_safe_regions=self._safe_region_visible
-            )
-        )
-        if self._simulation is not None:
-            self.simulation_view.set_image(
-                self._machine_workspace.render(
-                    safe_regions, fits, self._simulation,
-                    show_safe_regions=self._safe_region_visible,
-                )
-            )
-
-    def _settings_snapshot(self, *, preview: bool = False):
-        from jobs.fit_engine import UserSettings
-        strategy = self.fit_strategy.currentText()
-        angle = self.relative_angle.value()
-        anchor = self.design_anchor.currentData()
-        result = {}
-        for wp_id, workpiece in self._workpieces_by_id.items():
-            manual = self._manual_design_positions.get(wp_id)
-            result[wp_id] = UserSettings(
-                strategy="USER_POSITION_FIT" if manual is not None else strategy,
-                relative_angle_deg=angle,
-                user_position_xy_mm=manual,
-                workpiece_angle_deg=workpiece.angle_deg if workpiece.angle_deg is not None else 0.0,
-                anchor_mode="CENTER" if manual is not None else (anchor or "CENTER"),
-                max_position_candidates=180 if preview else 1600,
-                scale_scan_steps=12 if preview else 32,
-            )
-        return result
+    def _refresh_machine_views(self):
+        self._draw_surfaces()
+        self._refresh_design_preview()
 
     def _auto_fit_all(self) -> None:
         if not self.workpieces:
@@ -803,8 +995,19 @@ class MainWindow(QMainWindow):
             return
         assignments = dict(self._assignments)
         designs = dict(self._designs_by_id)
-        settings = self._settings_snapshot()
-        self.controller.run_task("auto_fit", lambda: auto_fit_all(workpieces, assignments, designs, settings))
+        from jobs.fit_engine import UserSettings
+        settings = {}
+        for wp in workpieces:
+            key = wp.instance_id
+            center = (self._placements[key].world_center(self._surfaces[key][0])
+                      if key in self._placements and key in self._surfaces else None)
+            settings[key] = UserSettings(strategy=self.fit_strategy.currentText(),
+                                         user_position_xy_mm=center)
+        for key, design in self._instance_text.items():
+            designs[design.design_id] = design
+            assignments[key] = design.design_id
+        placements = {key: self._placements[key] for key in self._edited if key in self._placements}
+        self.controller.run_task("auto_fit", lambda: auto_fit_all(workpieces, assignments, designs, settings, placements))
 
     def _validate_all(self) -> None:
         if self._fit_state is None: self._append_log("Validate All: chưa có kết quả Auto-Fit."); return
@@ -849,11 +1052,10 @@ class MainWindow(QMainWindow):
             for job in result["jobs"]:
                 fit=result["fits"][job.job_id]
                 if fit.success: self._append_log(f"{job.workpiece.instance_id}: fitted scale={fit.scale:.4g}, angle={fit.angle_deg:.2f}°")
-            self.image_view.set_geometry_previews(
-                list(result["safe_regions"].values()),
-                result["transformer"],
-                visible=self._safe_region_visible,
-            )
+            for fit in fits:
+                if fit.success and "local_placement" in fit.metadata:
+                    self._placements[fit.workpiece_id] = fit.metadata["local_placement"]
+                    self._draw_design(fit.workpiece_id)
             self._refresh_machine_views()
             self.workspace_tabs.setCurrentWidget(self.machine_view)
             self._append_log(f"Auto Fit All complete: {sum(f.success for f in fits)}/{len(fits)} valid; calibration enabled.")
@@ -889,6 +1091,9 @@ class MainWindow(QMainWindow):
             self.property_status.setText(reason)
 
     def _clear_properties(self) -> None:
+        self.pose_group.setEnabled(False)
+        self.bounds_label.clear()
+        self.text_properties.bind(None)
         self.property_name.setText("—")
         self.property_type.setText("—")
         self.property_position.setText("—")
@@ -912,6 +1117,7 @@ class MainWindow(QMainWindow):
 
     @Slot(bool)
     def _set_busy(self, busy: bool) -> None:
+        self.centralWidget().setEnabled(not busy)
         self.open_button.setEnabled(not busy)
         self.detect_button.setEnabled(not busy)
         self.auto_fit_button.setEnabled(not busy)
