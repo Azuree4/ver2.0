@@ -10,3 +10,30 @@ outputs/
 *.jpg
 *.jpeg
 *.bmp
+
+# Sơ đồ được liên kết từ README_v4.md
+!/khu_shade/v4/luu_do_tong_the_v4.png
+
+# Môi trường, thông tin riêng và tệp trung gian
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.py[cod]
+.pytest_cache/
+*.log
+*.tmp
+*.7z
+*.rar
+*.pt
+*.onnx
+
+# Bản lưu cục bộ, ảnh đóng gói và các bảng đã có ở output_28
+/laser_simulator_v2/output/
+/khu_shade/v4/output_28/test_H9_424/
+/H9_424/test_424/
+/H9_424/Kiem_tra_Gemini/
+/H9_424/Tai_len_Gemini/*.pdf
+/H9_424/Tai_len_Gemini/05_Tam_goc_kich_thuoc.csv
+/H9_424/Tai_len_Gemini/06_Doi_chieu_thuoc_kep.csv
