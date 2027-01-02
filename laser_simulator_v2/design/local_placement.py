@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 import numpy as np
 from shapely.affinity import affine_transform
 from shapely import segmentize, transform
@@ -34,9 +34,7 @@ def _arc_frame(bounds, bend, scale):
     return bend(edges.reshape(-1, 2))
 
 
-def fit_annular(geometry, wp, safe, edge="Center", scale=None):
-    """Place the frame on the main band, clear of locator holes and cutouts."""
-    size = np.subtract(geometry.bounds[2:], geometry.bounds[:2])
+def _band_dimensions(wp, safe):
     measurements = wp.metadata.get("measurements", {})
     inner = measurements.get("d_trong_mm")
     outer = measurements.get("d_ngoai_mm")
@@ -46,9 +44,19 @@ def fit_annular(geometry, wp, safe, edge="Center", scale=None):
         outer = min(np.subtract(safe.outer_contour.bounds[2:], safe.outer_contour.bounds[:2]))
     radius = (outer + inner) / 4
     height = (outer - inner) / 2 - 2 * safe.safety_margin_mm
-    preferred = {"Center": 90, "Top": 90, "Bottom": -90, "Left": 180, "Right": 0}[edge]
+    return radius, height
+
+
+def fit_annular(geometry, wp, safe, edge="Center", scale=None):
+    """Place the frame on the main band, clear of locator holes and cutouts."""
+    size = np.subtract(geometry.bounds[2:], geometry.bounds[:2])
+    radius, height = _band_dimensions(wp, safe)
+    center_angle = 180 if wp.class_name == "vanh_khuyen" else 0
+    preferred = {"Center": center_angle, "Top": 90, "Bottom": -90, "Left": 180, "Right": 0}[edge]
     offsets = np.arange(5, 181, 5)
     angles = preferred + np.r_[0, np.column_stack((offsets, -offsets)).ravel()[:-1]]
+    if edge == "Center":
+        angles = np.array([center_angle])
     anchors = radius * np.column_stack(
         (np.cos(np.radians(angles)), np.sin(np.radians(angles))))
     factor = scale or min(height * .8 / max(size[1], .001),
@@ -119,6 +127,54 @@ def frame_fits(corners, safe):
     return safe.valid and safe.safe_region.covers(footprint) and not any(
         footprint.intersects(region) for region in safe.forbidden_regions
     )
+
+
+def fit_template(layers, source, target):
+    """Preserve local offsets and angles. Shrink the whole layout together if needed."""
+    wp, safe = target
+    if wp.class_name != source[0].class_name or not layers or not safe.valid:
+        return None
+    curved = is_annular(wp)
+    if curved:
+        radius, height = _band_dimensions(wp, safe)
+        old_radius, old_height = _band_dimensions(*source)
+        if min(height, old_height) <= 0:
+            return None
+
+    def candidate(factor):
+        poses = []
+        for geometry, pose in layers:
+            offset_factor = factor
+            if curved:
+                # Keep each angular anchor and its relative depth in the band.
+                distance = np.hypot(pose.dx, pose.dy)
+                if distance <= 0:
+                    return None
+                offset_factor = (radius + (distance - old_radius) * height / old_height) / distance
+            new = replace(pose, dx=pose.dx * offset_factor, dy=pose.dy * offset_factor,
+                          scale=pose.scale * factor)
+            if new.scale < .001 or not new.fits(geometry, wp, safe):
+                return None
+            poses.append(new)
+        return poses
+
+    # Try full size first. Holes may interrupt the range of valid scales.
+    high = 1.
+    for factor in np.linspace(1., .01, 51):
+        result = candidate(factor)
+        if result:
+            if factor == 1.:
+                return result
+            for _ in range(12):
+                mid = (factor + high) / 2
+                better = candidate(mid)
+                if better:
+                    result, factor = better, mid
+                else:
+                    high = mid
+            return result
+        high = factor
+    return None
 
 
 def align_to_region(pose, geometry, wp, safe, edge):

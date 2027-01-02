@@ -29,7 +29,7 @@ from design.design_normalizer import (
 )
 from design.design_preview import render_design_preview
 from design.dxf_loader import DesignLoadError, load_dxf
-from design.image_loader import RasterLoadError, load_raster
+from design.image_loader import RasterLoadError, load_raster, trace_logo
 from design.svg_loader import SvgLoadError, load_svg
 from design.text_generator import text_to_design
 from ui.main_window import MainWindow
@@ -60,6 +60,17 @@ class DesignProcessingTests(unittest.TestCase):
     def test_unknown_units_are_not_guessed(self):
         with self.assertRaises(DesignNormalizationError):
             normalize_vector_design("v-1", "unknown", box(0, 0, 10, 10), source_units="unitless")
+
+    def test_white_artwork_on_black_and_black_on_white_preserve_cutout(self):
+        pixels = np.zeros((40, 60, 3), np.uint8)
+        pixels[4:36, 5:55] = 255
+        pixels[12:28, 20:40] = 0
+        for data in (pixels, 255 - pixels):
+            logo = RasterEngravingDesign("logo", "test", data, (60, 40))
+            region = trace_logo(logo).geometry
+            self.assertTrue(region.contains(box(14, -1, 17, 1)))
+            self.assertTrue(region.disjoint(box(-5, -5, 5, 5)))
+            self.assertTrue(region.disjoint(box(27, -1, 29, 1)))
 
     def test_dxf_loads_supported_entities_and_converts_inches_to_mm(self):
         with tempfile.TemporaryDirectory() as folder:

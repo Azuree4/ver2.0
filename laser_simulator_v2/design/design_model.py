@@ -16,6 +16,11 @@ def new_design_id() -> str:
     return f"design-{uuid.uuid4().hex[:12]}"
 
 
+def is_area_design(design):
+    """The same white artwork is used for placement and scan generation."""
+    return design.metadata.get("format") in {"text-outline", "logo-outline", "logo-text"}
+
+
 @dataclass(slots=True)
 class VectorEngravingDesign:
     """Vector engraving content represented by Shapely geometry in millimetres."""

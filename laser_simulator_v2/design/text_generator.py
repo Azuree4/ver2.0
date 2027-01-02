@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+import re
 
 from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.ttLib import TTFont
@@ -30,6 +31,7 @@ def text_to_design(
     underline: bool = False,
     case: str = "Original",
     alignment: str = "Left",
+    wrap_width_mm: float | None = None,
 ) -> VectorEngravingDesign:
     """Create reproducible vector text from a specified TrueType/OpenType font file."""
     if not text:
@@ -57,6 +59,25 @@ def text_to_design(
     glyph_geometries: list[BaseGeometry] = []
     missing = set()
     display = {"TT": str.upper, "tt": str.lower, "Tt": str.title}.get(case, str)(text)
+    if wrap_width_mm is not None:
+        def advance(char):
+            glyph = cmap.get(ord(char), cmap.get(ord("?")))
+            return hmtx.get(glyph, (units_per_em, 0))[0] * scale_factor + letter_spacing_mm
+
+        wrapped = []
+        for paragraph in display.split("\n"):
+            line = ""
+            width = 0.
+            for token in re.findall(r"\s+|\S+", paragraph):
+                token_width = sum(map(advance, token))
+                if line and not token.isspace() and width + token_width - letter_spacing_mm > wrap_width_mm:
+                    wrapped.append(line.rstrip())
+                    line, width = "", 0.
+                # Keep an oversized word intact. Placement scales the whole block to fit.
+                line += token
+                width += token_width
+            wrapped.append(line.rstrip())
+        display = "\n".join(wrapped)
     lines = []
     for character in display + "\n":
         if character == "\n":
@@ -113,6 +134,7 @@ def text_to_design(
         metadata={
             "format": "text-outline",
             "text": text,
+            "wrap_width_mm": wrap_width_mm,
             "bold": bold, "italic": italic, "underline": underline,
             "case": case, "alignment": alignment,
             "font_path": str(path),

@@ -14,22 +14,40 @@ def layout_path(repository, image_path):
     return repository.root.parent / "layouts" / f"{key}.json"
 
 
-def save_layout(repository, image_path, workpieces, assignments, placements, text_instances):
-    entries = {}
-    for wp in workpieces:
-        key = wp.instance_id
-        if key not in assignments or key not in placements:
-            continue
-        design_id = assignments[key]
-        repository.save(design_id)
-        entry = dict(design_id=design_id, class_name=wp.class_name, pose=asdict(placements[key]))
-        if key in text_instances:
-            meta = text_instances[key].metadata
-            entry["text"] = {k: meta[k] for k in (
-                "text", "font_path", "font_size_mm", "letter_spacing_mm", "line_spacing",
-                "bold", "italic", "underline", "case", "alignment")}
-        entries[key] = entry
+def layer_keys(instance_id):
+    return instance_id, instance_id + "::2"
+
+
+def owner_id(key):
+    return key.removesuffix("::2")
+
+
+def save_layout(repository, image_path, workpieces, assignments, placements, text_instances, *, only_id=None):
     path = layout_path(repository, image_path)
+    entries = {}
+    if only_id is not None and path.exists():
+        entries = json.loads(path.read_text(encoding="utf8"))
+    saved = set()
+    for wp in workpieces:
+        if only_id is not None and wp.instance_id != only_id:
+            continue
+        for key in layer_keys(wp.instance_id):
+            entries.pop(key, None)
+            if key not in assignments:
+                continue
+            if key not in placements:
+                raise ValueError(f"{key} chưa có vị trí thiết kế.")
+            design_id = assignments[key]
+            if design_id not in saved:
+                repository.save(design_id)
+                saved.add(design_id)
+            entry = dict(design_id=design_id, class_name=wp.class_name, pose=asdict(placements[key]))
+            if key in text_instances:
+                meta = text_instances[key].metadata
+                entry["text"] = {k: meta[k] for k in (
+                    "text", "font_path", "font_size_mm", "letter_spacing_mm", "line_spacing",
+                    "bold", "italic", "underline", "case", "alignment", "wrap_width_mm") if k in meta}
+            entries[key] = entry
     path.parent.mkdir(exist_ok=True)
     with NamedTemporaryFile("w", encoding="utf8", dir=path.parent, delete=False) as file:
         json.dump(entries, file, ensure_ascii=False, indent=2, allow_nan=False)
@@ -44,11 +62,12 @@ def read_layout(repository, image_path, workpieces):
     entries = json.loads(path.read_text(encoding="utf8"))
     result = {}
     for wp in workpieces:
-        entry = entries.get(wp.instance_id)
-        if not entry or entry["class_name"] != wp.class_name:
-            continue
-        design_id = entry["design_id"]
-        if design_id in repository.designs:
-            text = text_to_design(**entry["text"]) if "text" in entry else None
-            result[wp.instance_id] = design_id, LocalPlacement(**entry["pose"]), text
+        for key in layer_keys(wp.instance_id):
+            entry = entries.get(key)
+            if not entry or entry["class_name"] != wp.class_name:
+                continue
+            design_id = entry["design_id"]
+            if design_id in repository.designs:
+                text = text_to_design(**entry["text"]) if "text" in entry else None
+                result[key] = design_id, LocalPlacement(**entry["pose"]), text
     return result

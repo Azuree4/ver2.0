@@ -68,3 +68,49 @@ def load_raster(
             "source_bytes_preserved": True,
         },
     )
+
+def trace_logo(design):
+    """Extract the foreground area and preserve its interior cutouts in mm."""
+    import cv2
+    from io import BytesIO
+    from shapely.affinity import affine_transform
+    from shapely.geometry import Polygon
+    from shapely.ops import unary_union
+    from design.design_model import VectorEngravingDesign
+
+    image = Image.open(BytesIO(design.source_data)) if design.source_data else Image.fromarray(design.raster_data)
+    with image:
+        rgba = image.convert("RGBA")
+        alpha = np.asarray(rgba.getchannel("A"))
+        transparent = alpha.min() < 128 and alpha.max() > 128
+        if transparent:
+            gray = 255 - alpha
+        else:
+            paper = Image.new("RGBA", rgba.size, "white")
+            paper.alpha_composite(rgba)
+            gray = np.asarray(paper.convert("L"))
+    _, mask = cv2.threshold(gray, 0, 255, cv2.THRESH_BINARY_INV | cv2.THRESH_OTSU)
+    if not transparent:
+        # White artwork on a dark background, or dark artwork on white paper.
+        border = np.concatenate((mask[0], mask[-1], mask[:, 0], mask[:, -1]))
+        if np.mean(border) > 127.5:
+            mask = cv2.bitwise_not(mask)
+    contours, tree = cv2.findContours(mask, cv2.RETR_CCOMP, cv2.CHAIN_APPROX_SIMPLE)
+    parts = []
+    for i, contour in enumerate(contours):
+        if tree[0, i, 3] >= 0 or len(contour) < 3:
+            continue
+        holes = []
+        child = tree[0, i, 2]
+        while child >= 0:
+            if len(contours[child]) >= 3:
+                holes.append(contours[child][:, 0, :])
+            child = tree[0, child, 0]
+        parts.append(Polygon(contour[:, 0, :], holes).buffer(0))
+    if not parts:
+        raise RasterLoadError("Image has no visible artwork")
+    w, h = design.physical_size_mm
+    rows, cols = gray.shape
+    geometry = affine_transform(unary_union(parts), [w/cols, 0, 0, -h/rows, -w/2, h/2])
+    geometry = affine_transform(geometry, design.transform_matrix)
+    return VectorEngravingDesign(design.design_id, design.name, geometry, metadata={"format": "logo-outline"})
