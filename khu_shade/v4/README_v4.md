@@ -19,6 +19,8 @@ Gọi $s$ là tọa độ mm của góc trắng ở Z = 0 trong hệ hiệu chu�
 
 ## Luồng xử lý
 
+[Lưu đồ tổng thể V4 (PNG)](luu_do_tong_the_v4.png) · [Bản chỉnh sửa bằng draw.io](luu_do_tong_the_v4.drawio)
+
 ~~~mermaid
 flowchart TD
     A[Ảnh gốc] --> B{Kiểm tra độ phân giải và mốc bàn}
