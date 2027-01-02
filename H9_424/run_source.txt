@@ -1,0 +1,81 @@
+"""Khôi phục dữ liệu và chạy lại H9 trên đúng bộ anh_phoi đã lưu."""
+from pathlib import Path
+import csv
+import hashlib
+import json
+import sys
+import cv2
+
+HERE = Path(__file__).resolve().parent
+BASE = HERE / "Tai_lap_H9_424"
+V = BASE / "v4"
+IMAGES = BASE / "anh_phoi"
+
+
+def prepare():
+    config = json.loads((HERE / "02_H9.json").read_text(encoding="utf-8-sig"))
+    V.mkdir(exist_ok=True, parents=True)
+    IMAGES.mkdir(exist_ok=True)
+    for rel, settings in config["files"].items():
+        path = BASE / rel
+        if path.parent not in (BASE, V):
+            raise ValueError(rel)
+        path.write_text(json.dumps(settings, ensure_ascii=False, indent=2), encoding="utf-8")
+    (V / "charuco9x9.jpg").write_bytes((HERE / "08_ChArUco_9x9.jpg").read_bytes())
+    pdf = (HERE / "10_Anh_goc_45.pdf").read_bytes()
+    for name, (start, length, sha) in config["anh_goc"].items():
+        payload = pdf[start:start+length]
+        if Path(name).name != name or hashlib.sha256(payload).hexdigest() != sha:
+            raise ValueError("PDF changed: " + name)
+        (IMAGES / name).write_bytes(payload)
+    sections = Path(__file__).read_text(encoding="utf-8-sig").split("\n# >>> MODULE ")[1:]
+    for section in sections:
+        name, code = section.split("\n", 1)
+        if Path(name).name != name or not name.endswith(".py"):
+            raise ValueError(name)
+        (V/name).write_text(code, encoding="utf-8")
+    sys.path.insert(0, str(V))
+
+
+def run():
+    prepare()
+    import kiem_tra_H9
+    import xuat_bien_H9
+    import do_bien_dang_v4 as v4
+    from geometry_v4 import load_calibration, marker_origin, plate_corners, plate_samples
+    cv2.setNumThreads(2)
+    kiem_tra_H9.main()
+    K, D, H, size, C = load_calibration()
+    dest = V / "ket_qua_424"
+    dest.mkdir(exist_ok=True)
+    rows = []
+    for path in sorted(IMAGES.glob("*.jpg")):
+        img = cv2.imread(str(path))
+        if img is None or img.shape[1::-1] != size:
+            raise ValueError(path)
+        origin = marker_origin(img, plate_corners(plate_samples(img))[3])
+        if origin is None:
+            raise ValueError(path)
+        parts = [v4.fit_component(c, K, D, H, C, True) for c in v4.segment(img)[0]]
+        rows.extend(dict(anh=path.stem,hieu_chuan="H9",**r) for r, _ in parts)
+        canvas = v4.debug_image(img, parts, origin, "H9 / Cz=445 mm / parallax / T=42.4%")
+        if not cv2.imwrite(str(dest / (path.stem+"_ketqua.png")), canvas):
+            raise OSError(path)
+    with (HERE/"05_Tam_goc_kich_thuoc.csv").open(encoding="utf-8-sig") as f:
+        ref={(r["anh"],r["component_id"]):r for r in csv.DictReader(f)}
+    import numpy as np
+    assert len(rows)==len(ref)==74
+    for row in rows:
+        saved=ref[row["anh"],str(row["component_id"])]
+        assert row["loai"]==saved["loai"]
+        for field in ("tam_x_may_mm","tam_y_may_mm","goc_may_do","d_ngoai_mm","d_trong_mm","chieu_dai_mm","chieu_rong_mm"):
+            if saved[field]:
+                np.testing.assert_allclose(row[field],float(saved[field]),atol=1e-5,rtol=0)
+    v4.write_csv(dest/"ket_qua.csv",v4.FIELDS,rows)
+    xuat_bien_H9.main()
+
+
+if __name__ == "__main__":
+    run()
+    sys.exit(0)
+

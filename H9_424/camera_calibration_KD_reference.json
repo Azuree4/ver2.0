@@ -1,0 +1,31 @@
+{
+  "camera_matrix": [
+    [
+      1135.217487305942,
+      0.0,
+      976.3461566981972
+    ],
+    [
+      0.0,
+      1124.0211546147302,
+      539.3229725747085
+    ],
+    [
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "distortion_coefficients": [
+    0.0006904644154382124,
+    0.022748929069838508,
+    0.00041411288298310255,
+    0.0022763949587281305,
+    -0.034739534090483006
+  ],
+  "image_width": 1920,
+  "image_height": 1080,
+  "rms_reprojection_error_px": 0.3533324866919365,
+  "opencv_version": "5.0.0",
+  "source": "Reused intrinsics from camera_calibration_KD_reference.json. RMS belongs to the intrinsic calibration. The only plane registration target is charuco9x9.jpg."
+}
