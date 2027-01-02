@@ -26,12 +26,13 @@ def load_app_config():
     except ImportError:
         # Preserve the V2 calibration path even when optional PyYAML is not installed.
         return {
+            "camera": {"index": 1, "frame_width": 1920, "frame_height": 1080},
             "machine": {"bed_width_mm": 300.0, "bed_height_mm": 300.0,
                         "origin": "bottom_left", "x_positive": "right", "y_positive": "up", "units": "mm"},
             "calibration": {
-                "enabled": True, "khu_shade_v3": True,
-                "camera_file": "../../khu_shade/v3/camera_calibration_KD_reference.json",
-                "homography_file": "../../khu_shade/v3/homography_machine.json",
+                "enabled": True, "khu_shade_v4": True,
+                "camera_file": "../../khu_shade/camera_calibration_KD_reference.json",
+                "homography_file": "../../khu_shade/v4/homography_machine.json",
                 "homography_pixel_space": "undistorted",
             },
             "geometry": {
@@ -44,12 +45,12 @@ def load_app_config():
     with (ROOT / "config" / "app_config.yaml").open("r", encoding="utf-8") as f:
         return yaml.safe_load(f)
 
-def _transformer(config):
+def _transformer(config, matrix=None):
     cal = config.get("calibration", {})
     base = ROOT / "config"
     camera = None
     homography = None
-    if cal.get("khu_shade_v3", False):
+    if cal.get("khu_shade_v4", False):
         import json
         camera_path = base / cal["camera_file"]
         homography_path = base / cal["homography_file"]
@@ -60,10 +61,10 @@ def _transformer(config):
             dist_coeffs=camera_data["distortion_coefficients"],
             image_size=tuple(hom_data["image_size"]), reprojection_error_px=0.0,
         )
-        H = hom_data["homography_undistorted_pixel_to_machine_mm"]
+        H = matrix if matrix is not None else hom_data["homography_undistorted_pixel_to_machine_mm"]
         homography = HomographyCalibration(
-            matrix=H, pixel_space="undistorted", reprojection_rms_mm=0.1581,
-            max_reprojection_error_mm=0.0, inlier_count=54,
+            matrix=H, pixel_space="undistorted", reprojection_rms_mm=hom_data["fit_error_inlier_mm"]["rms"],
+            max_reprojection_error_mm=hom_data["fit_error_inlier_mm"]["max"], inlier_count=hom_data["inliers"],
             point_errors_mm=(), image_size=tuple(hom_data["image_size"]),
         )
     else:
@@ -135,23 +136,29 @@ def prepare_surface(wp, transformer, config):
     if wp.status != "OK":
         raise ValueError(f"{wp.status} {wp.error}".strip())
     safe_builder = SafeRegionBuilder.from_config(config.get("geometry", {}))
+    if "homography" in wp.metadata:
+        transformer = _transformer(config, wp.metadata["homography"])
     tr = transformer.transform_workpiece(wp)
-    if config.get("calibration", {}).get("khu_shade_v3"):
-        import json
-        pose_path = ROOT.parent / "khu_shade" / "v3" / "camera_pose_v3.json"
-        camera_center = json.loads(pose_path.read_text(encoding="utf-8-sig"))["camera_center_C_xyz_mm"]
+    if config.get("calibration", {}).get("khu_shade_v4"):
+        camera_center = wp.metadata.get("camera_center")
+        if camera_center is None:
+            from vision.vision_adapter import VisionAdapter
+            camera_center = VisionAdapter().camera_center
         thickness = float(wp.metadata.get("measurements", {}).get("chieu_day_danh_dinh_mm") or 2.0)
         if tr.center_xy is not None:
             tr.center_xy = tuple(_apply_top_plane([tr.center_xy], camera_center, thickness)[0])
         if tr.contour_xy is not None:
             tr.contour_xy = _apply_top_plane(tr.contour_xy, camera_center, thickness)
-    if tr.angle_deg is None and wp.class_name == "vanh_khuyen":
+        if "v4_record" in wp.metadata:
+            tr.center_xy = wp.origin_xy_mm
+            tr.angle_deg = wp.metadata["v4_record"].get("goc_may_do")
+    if tr.angle_deg is None and wp.class_name in {"vanh_khuyen", "tron_dac"}:
         tr.angle_deg = 0.0
     if tr.center_xy is None or tr.angle_deg is None or tr.validation is None or not tr.validation.valid:
         raise ValueError("; ".join(tr.validation.errors) if tr.validation and tr.validation.errors else "Missing machine pose")
     m = replace(wp, origin_xy_mm=tr.center_xy, angle_deg=tr.angle_deg, metadata={**wp.metadata, "machine_pose": {"center_xy_mm": tr.center_xy, "angle_deg": tr.angle_deg}})
     fit_pixel_margin_mm = 0.0
-    if config.get("calibration", {}).get("khu_shade_v3"):
+    if config.get("calibration", {}).get("khu_shade_v4"):
         from shapely.geometry import Polygon
         from geometry.polygon_operations import make_valid_polygonal
         outer_source = wp.contour if wp.class_name == "mo_bia" else wp.metadata.get("annular_outer_contour_px", wp.contour)
@@ -188,7 +195,8 @@ def prepare_surface(wp, transformer, config):
             fit_pixel_margin_mm = one_pixel_mm
             outer = make_valid_polygonal(outer.buffer(-one_pixel_mm))
             inner_parts = [make_valid_polygonal(hole.buffer(one_pixel_mm)) for hole in inner_parts]
-            for locator_px in wp.metadata.get("locator_points_px", []):
+            locator_contours = wp.metadata.get("locator_contours_px", ())
+            for index, locator_px in enumerate(wp.metadata.get("locator_points_px", [])):
                 locator_mm = transformer.transform_points(
                     np.asarray(locator_px, dtype=float),
                     image_size=wp.metadata.get("image_size_px"),
@@ -199,7 +207,9 @@ def prepare_surface(wp, transformer, config):
                     locator_mm[0] - tr.center_xy[0],
                 ))
                 locator_angles.append(locator_angle)
-                locator_keepout = Point(locator_mm).buffer(1.0 + one_pixel_mm)
+                hole = (top_polygon(locator_contours[index]) if index < len(locator_contours)
+                        else Point(locator_mm).buffer(1.0))
+                locator_keepout = hole.buffer(2.0 + one_pixel_mm)
                 if outer.intersects(locator_keepout):
                     locator_keepouts.append(locator_keepout)
         all_cuts = [*inner_parts, *locator_keepouts]
@@ -218,11 +228,11 @@ def prepare_surface(wp, transformer, config):
         geom,
         forbidden_regions_mm=tuple(
             safe_builder.forbidden.get(wp.class_name, ()) + tuple(locator_keepouts)
-        ) if config.get("calibration", {}).get("khu_shade_v3") else None,
+        ) if config.get("calibration", {}).get("khu_shade_v4") else None,
     )
     return m, safe
 
-def auto_fit_all(workpieces, assignments, designs, settings_by_id, placements=None):
+def auto_fit_all(workpieces, assignments, designs, settings_by_id, placements=None, layers=None):
     config = load_app_config()
     transformer = _transformer(config)
     if not transformer.enabled:
@@ -242,8 +252,10 @@ def auto_fit_all(workpieces, assignments, designs, settings_by_id, placements=No
     machine_wps, safe_regions, jobs, settings = {}, {}, [], {}
     failures = {}
     curved_text_settings = {}
-    for wp in workpieces:
-        design_id = assignments.get(wp.instance_id)
+    layers = layers or {}
+    instances = [(wp, key) for wp in workpieces for key in layers.get(wp.instance_id, (wp.instance_id,))]
+    for wp, layer_key in instances:
+        design_id = assignments.get(layer_key)
         if not design_id:
             failures[wp.instance_id] = ("Chưa gán design cho phôi.",)
             continue
@@ -252,7 +264,10 @@ def auto_fit_all(workpieces, assignments, designs, settings_by_id, placements=No
             failures[wp.instance_id] = ("Design đã gán không còn tồn tại.",)
             continue
         try:
-            m, safe = prepare_surface(wp, transformer, config)
+            if wp.instance_id in machine_wps:
+                m, safe = machine_wps[wp.instance_id], safe_regions[wp.instance_id]
+            else:
+                m, safe = prepare_surface(wp, transformer, config)
             machine_wps[wp.instance_id], safe_regions[wp.instance_id] = m, safe
             if not safe.valid:
                 failures[wp.instance_id] = safe.errors
@@ -288,6 +303,7 @@ def auto_fit_all(workpieces, assignments, designs, settings_by_id, placements=No
                     fit_settings, relative_angle_deg=0.0, workpiece_angle_deg=0.0
                 )
             settings[job.job_id] = fit_settings
+            job.metadata["layer_key"] = layer_key
             jobs.append(job)
         except Exception as exc:
             failures[wp.instance_id] = (str(exc),)
@@ -296,12 +312,13 @@ def auto_fit_all(workpieces, assignments, designs, settings_by_id, placements=No
     from shapely.geometry import box
     automatic_jobs = []
     for job in jobs:
-        if job.workpiece.instance_id in placements:
+        layer_key = job.metadata["layer_key"]
+        if layer_key in placements:
             continue
         if interactive and isinstance(job.design, VectorEngravingDesign):
             if is_annular(job.workpiece):
                 key = job.workpiece.instance_id
-                placements[key] = fit_annular(job.design.geometry, job.workpiece, safe_regions[key]) or LocalPlacement()
+                placements[layer_key] = fit_annular(job.design.geometry, job.workpiece, safe_regions[key]) or LocalPlacement()
                 continue
             frame = box(*job.design.geometry.bounds)
             if frame.area:
@@ -310,7 +327,8 @@ def auto_fit_all(workpieces, assignments, designs, settings_by_id, placements=No
     fits = AutoFitEngine().fit_jobs(automatic_jobs, safe_regions, settings)
     for job in jobs:
         wp = job.workpiece
-        pose = placements.get(wp.instance_id)
+        layer_key = job.metadata["layer_key"]
+        pose = placements.get(layer_key)
         if interactive and pose is None and fits[job.job_id].success:
             auto = fits[job.job_id]
             dx, dy = rotate_xy(np.asarray(auto.position_xy_mm) - wp.origin_xy_mm, -wp.angle_deg)
@@ -323,6 +341,7 @@ def auto_fit_all(workpieces, assignments, designs, settings_by_id, placements=No
                             wp.instance_id, job.design.design_id, job.job_id, geometry,
                             tuple(pose.world_center(wp)), pose.scale, wp.angle_deg + pose.angle,
                             errors=() if valid else ("Out of Bounds",))
+            fit.metadata["layer_key"] = layer_key
             fit.metadata["local_placement"] = pose
             fits[job.job_id] = fit
             if not valid:
@@ -381,16 +400,17 @@ def validate_all(state, workpieces):
     result = {}
     for wp in workpieces:
         errors = list(state["failures"].get(wp.instance_id, ()))
-        job = next((j for j in state["jobs"] if j.workpiece.instance_id == wp.instance_id), None)
-        fit = state["fits"].get(job.job_id) if job else None
-        if job and fit and fit.success:
-            safe = state["safe_regions"].get(wp.instance_id)
-            checked = CollisionChecker().check(fit.geometry_mm, safe)
-            bounds = validate_design_bounds(fit.geometry_mm, config["machine"]["bed_width_mm"], config["machine"]["bed_height_mm"])
-            errors.extend(checked.errors); errors.extend(bounds.errors)
-        elif job and fit:
-            errors.extend(fit.errors)
-        elif not errors:
+        jobs = [job for job in state["jobs"] if job.workpiece.instance_id == wp.instance_id]
+        for job in jobs:
+            fit = state["fits"].get(job.job_id) if job else None
+            if job and fit and fit.success:
+                safe = state["safe_regions"].get(wp.instance_id)
+                checked = CollisionChecker().check(fit.geometry_mm, safe)
+                bounds = validate_design_bounds(fit.geometry_mm, config["machine"]["bed_width_mm"], config["machine"]["bed_height_mm"])
+                errors.extend(checked.errors); errors.extend(bounds.errors)
+            elif job and fit:
+                errors.extend(fit.errors)
+        if not jobs and not errors:
             errors.append("Chưa có job/design được gán.")
         result[wp.instance_id] = {"valid": not errors, "errors": tuple(dict.fromkeys(errors))}
     return result

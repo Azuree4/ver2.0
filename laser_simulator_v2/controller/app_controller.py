@@ -1,7 +1,7 @@
 ﻿from __future__ import annotations
 from pathlib import Path
 from PySide6.QtCore import QObject, QThread, Signal, Slot
-from controller.image_worker import ImageLoadWorker
+from controller.image_worker import ImageLoadWorker, capture_frame
 from vision.vision_worker import VisionWorker
 from controller.function_worker import FunctionWorker
 
@@ -19,8 +19,42 @@ class AppController(QObject):
         super().__init__(parent)
         self._thread: QThread | None = None
         self._worker: QObject | None = None
+        self._detect_after_capture = False
         self._current_image = None
         self.workpieces = []
+
+    @Slot()
+    def capture_image(self):
+        from controller.workflow_service import load_app_config
+
+        def capture():
+            config = load_app_config()["camera"]
+            return capture_frame(
+                int(config["index"]),
+                (int(config["frame_width"]), int(config["frame_height"])),
+                backend=str(config.get("backend", "auto")).lower(),
+                timeout=float(config.get("timeout_s", 6)),
+                log=self.log_message.emit,
+            )
+
+        self.run_task("capture", capture)
+
+    @Slot(str, object)
+    def _task_result(self, task_id, result):
+        if task_id == "capture":
+            image, path = result
+            self._on_image_loaded(image, path, *image.shape[1::-1])
+            self._detect_after_capture = True
+        else:
+            self.task_completed.emit(task_id, result)
+
+    @Slot(str, str)
+    def _task_error(self, task_id, reason):
+        if task_id == "capture":
+            self.log_message.emit(f"Chụp ảnh thất bại: {reason}")
+            self.image_load_failed.emit("Camera", reason)
+        else:
+            self.task_failed.emit(task_id, reason)
 
     @Slot(str)
     def open_image(self, path: str) -> None:
@@ -52,15 +86,18 @@ class AppController(QObject):
         worker = FunctionWorker(task_id, function)
         worker.moveToThread(thread)
         thread.started.connect(worker.run)
-        worker.completed.connect(self.task_completed.emit)
-        worker.failed.connect(self.task_failed.emit)
+        worker.completed.connect(self._task_result)
+        worker.failed.connect(self._task_error)
         worker.finished.connect(thread.quit)
         worker.finished.connect(worker.deleteLater)
         thread.finished.connect(self._on_thread_finished)
         thread.finished.connect(thread.deleteLater)
         self._thread, self._worker = thread, worker
         self.busy_changed.emit(True)
-        self.log_message.emit(f"Đang xử lý tác vụ {task_id} trên worker thread…")
+        if task_id == "capture":
+            self.log_message.emit("Đang chụp ảnh…")
+        else:
+            self.log_message.emit(f"Đang xử lý tác vụ {task_id} trên worker thread…")
         thread.start()
 
     @Slot()
@@ -83,7 +120,7 @@ class AppController(QObject):
         thread.finished.connect(thread.deleteLater)
         self._thread, self._worker = thread, worker
         self.busy_changed.emit(True)
-        self.log_message.emit("Đang tách phôi khu_shade v3 và hiệu chỉnh tọa độ trên worker thread…")
+        self.log_message.emit("Đang tách phôi khu_shade v4 và hiệu chỉnh tọa độ trên worker thread…")
         thread.start()
 
     @Slot(object, str, int, int)
@@ -120,13 +157,19 @@ class AppController(QObject):
     def _on_vision_failed(self, reason: str) -> None:
         self.workpieces = []
         self.workpieces_ready.emit([])
+        if reason == "Insufficient visible plate edges":
+            reason = "V4 chưa thấy đủ mép bàn xanh. Kiểm tra khung hình và các mép bàn bị che."
         self.log_message.emit(f"Lỗi pipeline nhận diện: {reason}")
 
     @Slot()
     def _on_thread_finished(self) -> None:
         self._thread = None
         self._worker = None
-        self.busy_changed.emit(False)
+        if self._detect_after_capture:
+            self._detect_after_capture = False
+            self.detect_workpieces()
+        else:
+            self.busy_changed.emit(False)
 
     def shutdown(self) -> None:
         thread = self._thread

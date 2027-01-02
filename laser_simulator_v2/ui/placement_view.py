@@ -25,11 +25,16 @@ class PlacementView(ImageView):
     def __init__(self):
         super().__init__()
         self.overlays = {}
+        self.filled = set()
         self.regions = {}
         self.active = None
         self.gesture = None
 
-    def set_overlay(self, key, contours, corners, valid):
+    def set_overlay(self, key, contours, corners, valid, *, filled=False):
+        if filled:
+            self.filled.add(key)
+        else:
+            self.filled.discard(key)
         self.overlays[key] = (painter_path(contours), QPolygonF([QPointF(*p) for p in corners]), valid)
         self.viewport().update()
 
@@ -59,13 +64,21 @@ class PlacementView(ImageView):
             painter.drawPath(path)
         for key, (path, polygon, valid) in self.overlays.items():
             painter.setBrush(Qt.BrushStyle.NoBrush)
-            painter.setPen(QPen(QColor("#2476d5"), 0))
+            halo = QPen(QColor("#211426"), 2.8)
+            halo.setCosmetic(True)
+            painter.setPen(halo)
+            painter.drawPath(path)
+            painter.setPen(QPen(QColor("#ffffff"), 0))
+            if key in self.filled:
+                painter.setBrush(Qt.GlobalColor.white)
+
             painter.drawPath(path)
         if self.active in self.overlays:
             _, polygon, valid = self.overlays[self.active]
             corners, top, rotate, delete = self.handles(polygon)
             painter.resetTransform()
             painter.setPen(QPen(QColor("#219963" if valid else "#e43142"), 2))
+            painter.setBrush(Qt.BrushStyle.NoBrush)
             painter.drawPolygon(self.viewportTransform().map(polygon))
             painter.drawLine(top, rotate)
             painter.setBrush(Qt.GlobalColor.white)

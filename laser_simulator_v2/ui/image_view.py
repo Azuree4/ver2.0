@@ -15,6 +15,7 @@ class ImageView(QGraphicsView):
     """Image canvas with independent fit, zoom and pan state for each workspace tab."""
 
     design_dragged = Signal(object, object)
+    max_zoom = 12.
 
     def __init__(self, parent=None) -> None:
         super().__init__(parent)
@@ -25,6 +26,7 @@ class ImageView(QGraphicsView):
         self.setDragMode(QGraphicsView.DragMode.ScrollHandDrag)
         self.setTransformationAnchor(QGraphicsView.ViewportAnchor.AnchorUnderMouse)
         self.setResizeAnchor(QGraphicsView.ViewportAnchor.AnchorViewCenter)
+        self._bed_bounds = None
         self._has_image = False
         self._fit_mode = True
         self._fit_scale = 1.0
@@ -52,6 +54,7 @@ class ImageView(QGraphicsView):
 
     def set_image(self, image: np.ndarray, *, fit: bool | None = None) -> None:
         """Replace the canvas pixels; by default only the first image is auto-fitted."""
+        self._bed_bounds = None
         was_empty = not self._has_image
         self._source_image = image.copy()
         self._workpieces = []
@@ -157,7 +160,7 @@ class ImageView(QGraphicsView):
         for contour, closed in self._design_preview:
             if len(contour) >= 2:
                 points = np.rint(contour).astype(np.int32).reshape(-1, 1, 2)
-                cv2.polylines(canvas, [points], closed, (25, 25, 25), 1, cv2.LINE_AA)
+                cv2.polylines(canvas, [points], closed, (38, 20, 33), 3, cv2.LINE_AA)
                 cv2.polylines(canvas, [points], closed, (255, 255, 255), 1, cv2.LINE_AA)
         if self._design_drag_enabled and self._design_preview_bounds is not None:
             a = (round(self._design_preview_bounds.left()), round(self._design_preview_bounds.top()))
@@ -173,10 +176,18 @@ class ImageView(QGraphicsView):
         self.scene().setSceneRect(QRectF(0, 0, width, height))
         self._has_image = True
 
+    def focus_bed(self, corners):
+        if self._has_image:
+            lo, hi = corners.min(axis=0), corners.max(axis=0)
+            bounds = QRectF(*lo, *(hi-lo)).intersected(self._item.boundingRect())
+            if not bounds.isEmpty():
+                self._bed_bounds = bounds
+                self.fit_image()
+
     def fit_image(self) -> None:
         if not self._has_image:
             return
-        bounds = self._item.boundingRect()
+        bounds = self._bed_bounds or self._item.boundingRect()
         pad_x = bounds.width() * 0.025
         pad_y = bounds.height() * 0.025
         bounds = bounds.adjusted(-pad_x, -pad_y, pad_x, pad_y)
@@ -191,7 +202,7 @@ class ImageView(QGraphicsView):
             return
         factor = 1.15 if event.angleDelta().y() > 0 else 1.0 / 1.15
         current_scale = self.transform().m11()
-        new_scale = min(max(current_scale * factor, self._fit_scale * 0.15), self._fit_scale * 12.0)
+        new_scale = min(max(current_scale * factor, self._fit_scale * 0.15), self._fit_scale * self.max_zoom)
         if abs(new_scale - current_scale) > 1e-9:
             self._fit_mode = False
             self.scale(new_scale / current_scale, new_scale / current_scale)

@@ -3,7 +3,6 @@ import cv2
 import numpy as np
 from shapely.geometry import Polygon
 from shapely.geometry.base import BaseGeometry
-from simulation.simulator import SimulationResult
 
 class MachineWorkspace:
     def __init__(self, width_mm=300.0, height_mm=300.0, pixels=900):
@@ -54,14 +53,26 @@ class MachineWorkspace:
             if not fit.success or fit.geometry_mm is None: continue
             for line in _lines(fit.geometry_mm):
                 pts=np.array([pt(c) for c in line.coords],np.int32); cv2.polylines(canvas,[pts],False,(210,80,25),2)
-        if simulation:
+        if simulation and simulation.valid:
+            labels = {}
             for step in simulation.steps:
-                pts=np.array([pt(c) for c in step.path_xy_mm],np.int32)
-                if step.kind == "rapid": cv2.polylines(canvas,[pts],False,(210,140,40),1,cv2.LINE_AA)
+                pts = np.rint(self.to_canvas(step.path_xy_mm)).astype(np.int32)
+                if step.laser_expected_on:
+                    cv2.polylines(canvas, [pts], False, (55, 45, 205), 2, cv2.LINE_AA)
+                    labels.setdefault(step.workpiece_id, pts[0])
                 else:
-                    cv2.polylines(canvas,[pts],False,(20,20,220),2,cv2.LINE_AA)
-                    cv2.putText(canvas,f"{step.sequence}:{step.workpiece_id}",tuple(pts[0]),cv2.FONT_HERSHEY_SIMPLEX,.38,(0,0,160),1)
-        cv2.putText(canvas,"Safe: green | Forbidden: red | Fit/engrave: blue/red | Rapid (laser OFF): dashed-like orange",(margin, p+margin+35),cv2.FONT_HERSHEY_SIMPLEX,.38,(50,50,50),1)
+                    start, end = pts
+                    length = max(1., np.linalg.norm(end - start))
+                    direction = (end - start) / length
+                    for offset in np.arange(0, length, 10):
+                        a, b = (tuple(np.rint(start + direction * v).astype(int))
+                                for v in (offset, min(offset + 6, length)))
+                        cv2.line(canvas, a, b, (174, 102, 18), 1, cv2.LINE_AA)
+            for number, key in enumerate(simulation.workpiece_order, 1):
+                cv2.putText(canvas, str(number), tuple(labels[key] - [0, 10]),
+                            cv2.FONT_HERSHEY_SIMPLEX, .55, (50, 50, 50), 2, cv2.LINE_AA)
+            cv2.circle(canvas, tuple(pts[-1]), 5, (174, 102, 18), -1, cv2.LINE_AA)
+        cv2.putText(canvas,"Safe region (green)   |   Forbidden area (red)",(margin, p+margin+35),cv2.FONT_HERSHEY_SIMPLEX,.45,(50,50,50),1)
         return canvas
 
 def _polys(g):

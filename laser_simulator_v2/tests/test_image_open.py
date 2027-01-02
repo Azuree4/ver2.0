@@ -22,6 +22,25 @@ class ImageOpenTests(unittest.TestCase):
     def setUpClass(cls):
         cls.app = QApplication.instance() or QApplication([])
 
+    def test_capture_timeout_returns_to_ready_and_allows_retry(self):
+        import subprocess
+        from unittest.mock import patch
+
+        controller = AppController()
+        failures = []
+        loop = QEventLoop()
+        controller.image_load_failed.connect(lambda path, reason: failures.append(reason))
+        controller.busy_changed.connect(lambda busy: None if busy else loop.quit())
+        with patch("subprocess.run", side_effect=subprocess.TimeoutExpired("camera", 6)):
+            for attempt in (1, 2):
+                controller.capture_image()
+                QTimer.singleShot(5000, loop.quit)
+                loop.exec()
+                self.assertEqual(len(failures), attempt)
+                self.assertIn("Quá 6 giây", failures[-1])
+                self.assertIsNone(controller._thread)
+        controller.shutdown()
+
     def test_window_loads_image_asynchronously(self):
         with tempfile.TemporaryDirectory() as temp_dir:
             image_path = Path(temp_dir) / "sample.png"

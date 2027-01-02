@@ -6,7 +6,7 @@ from ui.main_window import MainWindow
 
 def main() -> int:
     app = QApplication(sys.argv)
-    app.setApplicationName("Laser Simulator V2")
+    app.setApplicationName("Laser Simulator V2 · Vision V4")
     controller = AppController()
     window = MainWindow(controller)
     window.show()
